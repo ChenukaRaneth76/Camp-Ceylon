@@ -1,0 +1,112 @@
+@font-face {
+    font-family: 'SriLankan';
+    src: url('../SriLankan/SriLankan.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+  }
+  .typing-animation {
+    overflow: hidden;
+    border-right: 3px solid white;
+    white-space: nowrap;
+    animation: 
+      typing 3.5s steps(40, end),
+      blink-caret .75s step-end infinite;
+  }
+  .typing-animation-delay {
+    overflow: hidden;
+    border-right: 3px solid white;
+    white-space: nowrap;
+    animation: 
+      typing 3.5s steps(40, end) 3.5s forwards,
+      blink-caret .75s step-end infinite;
+  }
+  @keyframes typing {
+    from { 
+      width: 0;
+    }
+    to { 
+      width: 100%;
+    }
+  }
+  @keyframes blink-caret {
+    from, to { border-color: transparent }
+    50% { border-color: white }
+  }
+
+
+  .typing-animation {
+    overflow: hidden;
+    border-right: 3px solid white;
+    white-space: nowrap;
+    animation: 
+      typing 3.5s steps(40, end),
+      blink-caret .75s step-end infinite;
+  }
+
+  .typing-animation-delay {
+    overflow: hidden;
+    border-right: 3px solid white;
+    white-space: nowrap;
+    animation: 
+      typing 3.5s steps(40, end) 3.5s forwards,
+      blink-caret .75s step-end infinite;
+  }
+
+  @keyframes typing {
+    from { 
+      width: 0;
+    }
+    to { 
+      width: 100%;
+    }
+  }
+
+  @keyframes blink-caret {
+    from, to { border-color: transparent }
+    50% { border-color: white }
+  }
+
+/*about us page */
+  @keyframes slowZoom {
+    0% {
+      transform: scale(1);
+    }
+    100% {
+      transform: scale(1.1);
+    }
+  }
+
+
+  @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+  body {
+    font-family: 'Roboto', sans-serif;
+  }
+  .step-active {
+    @apply bg-green-600 text-white;
+  }
+  .step-completed {
+    @apply bg-green-500 text-white;
+  }
+  .step-pending {
+    @apply bg-gray-200 text-gray-600;
+  }
+
+  /*flatpicker for dates*/
+  
+  .flatpickr-day.booked-date {
+    background: #ffeaea !important;
+    color: #d32f2f !important;
+    position: relative;
+  }
+  .flatpickr-day.booked-date::after {
+    content: '';
+    display: block;
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 6px;
+    height: 6px;
+    background: #d32f2f;
+    border-radius: 50%;
+  }

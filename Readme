@@ -1,0 +1,103 @@
+🏕️ Camp Ceylon — Smart Camping Management System
+
+Camp Ceylon is a web-based platform designed to simplify camping in Sri Lanka. It connects travellers, camp owners, and administrators by offering campsite discovery, bookings, permit management, and real-time information such as weather alerts and route planning.
+
+This guide explains how to set up and run the project locally using WampServer.
+
+🔧 Technologies Used
+
+Frontend: HTML, CSS, JavaScript
+
+Backend: PHP (WampServer)
+
+Database: MySQL
+
+Security: JWT Authentication + PHP Sessions
+
+Libraries & Tools:
+
+Leaflet.js → Interactive campsite maps
+
+Flatpickr → Availability date picker
+
+OpenWeather API → Weather alerts
+
+Hosting (Local Development): WampServer
+
+⚙️ Features
+
+👤 Traveller
+
+Search & filter campsites
+
+Book campsites & permits
+
+Access offline maps
+
+View weather alerts
+
+Route planning (track route navigation)
+
+🏕️ Camp Owner
+
+Add and manage campsites
+
+Set availability and rules
+
+View traveller bookings
+
+🛠️ Admin
+
+Approve/reject campsites
+
+Manage users and bookings
+
+Monitor platform activity
+
+🖥️ Running Locally on WampServer
+✅ Step 1: Install WampServer
+
+Download WampServer → https://www.wampserver.com/en/
+
+✅ Step 2: Setup Project Folder
+
+Copy the Camp Ceylon project folder into:C:/wamp64/www/CampCeylon  
+Access it in the browser:http://localhost/Camp%20Ceylon/Home.php
+
+✅ Step 3: Setup Database
+
+Open phpMyAdmin:http://localhost/phpmyadmin/  
+Create a new database (example name: camp_ceylon).
+
+Import the SQL file provided inside the project (usually database.sql).
+
+Update config.php or .env (if available) with your database credentials:
+$host = "localhost";
+$user = "root";
+$password = "";
+$dbname = "camp_ceylon";
+
+✅ Step 4: Configure APIs (Optional but Recommended)
+
+Get your OpenWeather API key → https://openweathermap.org/api
+Add the API key to the designated PHP/JS config file.
+
+🔒 Security
+
+JWT tokens for authentication
+
+Secure password hashing (PHP password_hash)
+
+SQL Injection prevention via prepared statements
+
+🧪 Testing
+
+Unit testing with sample bookings
+
+Form validation (server-side & client-side)
+
+API integration testing (weather, maps)
+
+👨‍💻 Contributors
+
+Your Name – Chenuka Rupasingha 

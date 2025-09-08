@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Camp Ceylon - Route Finder</title>
+
+<!-- Tailwind + Fonts + Alpine + AOS + Lottie + Swiper + FontAwesome -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+<script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+<link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="CSS/Home.css">
+
+<!-- Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+
+<style>
+  #map { height: calc(100vh - 80px); margin-top: 80px; }
+  .leaflet-routing-container { display: none; }
+  .route-panel {
+    position: absolute;
+    top: 100px;
+    right: 20px;
+    z-index: 1001;
+    width: 300px;
+    background: rgba(255,255,255,0.95);
+    border-radius: 1rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    padding: 1rem;
+  }
+  .route-panel h2 { font-weight: 700; margin-bottom: 0.5rem; color: #2F855A; }
+  .route-panel button {
+    background-color: #2F855A; color: white;
+    padding: 0.5rem 1rem; border-radius: 0.5rem;
+    width: 100%; margin-top: 1rem;
+    transition: all 0.3s;
+  }
+  .route-panel button:hover { background-color: #276749; }
+</style>
+</head>
+<body class="font-[Roboto] bg-[#FBFFF1] text-[#333333] scroll-smooth">
+
+<!-- Navbar (same as Home.html) -->
+<nav class="bg-[#4DAF4A] text-[#F0FFF4] fixed w-full top-0 z-50 transition-all duration-300" x-data="{ showNav: true, lastScrollPosition: 0 }" x-init="window.addEventListener('scroll', () => { if(window.pageYOffset > lastScrollPosition && window.pageYOffset > 80){showNav=false;} else{showNav=true;} lastScrollPosition = window.pageYOffset; })" :class="{ '-translate-y-full': !showNav }">
+  <div class="max-w-7xl mx-auto px-4 py-3">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <img src="IMG/lg.png" alt="Camp Ceylon" class="w-12 h-12 rounded-full shadow-lg object-cover" />
+        <span class="text-2xl font-extrabold bg-gradient-to-r from-white to-yellow-200 bg-clip-text text-transparent">
+          Camp Ceylon
+        </span>
+      </div>
+      <div class="hidden md:flex items-center space-x-8 font-['SriLankan']">
+        <a href="Home.html" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Home</a>
+        <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+          <button @click="open = !open" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 group-hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300 flex items-center gap-1">
+            Campsites
+            <svg class="w-4 h-4 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div x-show="open" x-transition class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg py-2 z-50 border border-gray-100" @click.away="open = false">
+            <a href="Campsites.html" class="block px-5 py-3 text-gray-800 hover:bg-primary/10 hover:text-primary transition-colors duration-150">Campsite Map</a>
+            <a href="Reserve.html" class="block px-5 py-3 text-gray-800 hover:bg-primary/10 hover:text-primary transition-colors duration-150">All Campsites</a>
+          </div>
+        </div>
+        <a href="About.html" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">About Us</a>
+        <a href="Contact.html" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Contact</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Map -->
+<div id="map"></div>
+
+<!-- Route Panel -->
+<div class="route-panel">
+  <h2>Route Finder</h2>
+  <label class="block mb-2 text-gray-700">Destination</label>
+  <select id="destination" class="w-full border rounded p-2 mb-4">
+    <option value="">Select a campsite</option>
+    <option value="wangedigala">Wangedigala</option>
+    <option value="yala">Yala</option>
+    <option value="horton">Horton Plains</option>
+    <option value="minneriya">Minneriya</option>
+    <option value="Hulangala">Hulangala</option>
+  </select>
+  <button id="routeBtn">Show Route</button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  const map = L.map('map').setView([6.9271, 79.8612], 8);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+
+  const campsites = {
+    wangedigala: [6.7641, 80.8463],
+    yala: [6.4746, 81.5128],
+    horton: [6.8004, 80.8020],
+    minneriya: [8.0167, 80.8333],
+    Hulangala: [7.5750, 80.5833]
+
+  };
+  for(const [name, coords] of Object.entries(campsites)){
+    L.marker(coords).addTo(map).bindPopup(`<b>${name}</b>`);
+  }
+
+  let currentLocationMarker = null;
+  function setCurrentLocationMarker(latlng){
+    if(currentLocationMarker) map.removeLayer(currentLocationMarker);
+    currentLocationMarker = L.marker(latlng,{icon:L.icon({iconUrl:'https://cdn-icons-png.flaticon.com/512/64/64113.png', iconSize:[30,30]})})
+      .addTo(map).bindPopup("You are here").openPopup();
+  }
+
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const latlng = [pos.coords.latitude,pos.coords.longitude];
+    setCurrentLocationMarker(latlng);
+    map.setView(latlng,10);
+  },err=>alert('Could not get your location.'));
+
+  let routingControl = null;
+  document.getElementById('routeBtn').addEventListener('click',()=>{
+    const destKey = document.getElementById('destination').value;
+    if(!destKey){alert("Select a destination!"); return;}
+    const end = campsites[destKey];
+    if(!currentLocationMarker){alert("Current location not detected."); return;}
+    const start = currentLocationMarker.getLatLng();
+    if(routingControl) map.removeControl(routingControl);
+    routingControl = L.Routing.control({
+      waypoints:[L.latLng(start.lat,start.lng), L.latLng(end[0],end[1])],
+      lineOptions:{styles:[{color:'blue',weight:5}]},
+      routeWhileDragging:false,
+      addWaypoints:false,
+      draggableWaypoints:false,
+      createMarker:function(){return null;}
+    }).addTo(map);
+  });
+});
+</script>
+</body>
+</html>
