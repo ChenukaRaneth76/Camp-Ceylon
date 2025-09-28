@@ -74,6 +74,36 @@ if (!$stmt->execute()) {
 }
 $campsite_id = $conn->insert_id;
 
+// Auto-geocode the campsite
+$latitude = null;
+$longitude = null;
+
+try {
+    // Try to geocode using the campsite name and location
+    $geocode_address = $name . ', ' . $location . ', Sri Lanka';
+    $geocode_url = 'https://maps.googleapis.com/maps/api/geocode/json?address=' . urlencode($geocode_address) . '&key=AIzaSyB-iUvtV8_44jC7NZJWUxRzdfbESEVDu9w';
+    
+    $geocode_response = file_get_contents($geocode_url);
+    $geocode_data = json_decode($geocode_response, true);
+    
+    if ($geocode_data['status'] === 'OK' && !empty($geocode_data['results'])) {
+        $location_data = $geocode_data['results'][0]['geometry']['location'];
+        $latitude = $location_data['lat'];
+        $longitude = $location_data['lng'];
+        
+        // Update the campsite with coordinates
+        $update_stmt = $conn->prepare("UPDATE campsites SET latitude = ?, longitude = ? WHERE id = ?");
+        $update_stmt->bind_param('ddi', $latitude, $longitude, $campsite_id);
+        $update_stmt->execute();
+        
+        error_log("Auto-geocoded campsite '{$name}': {$latitude}, {$longitude}");
+    } else {
+        error_log("Failed to geocode campsite '{$name}': " . ($geocode_data['status'] ?? 'Unknown error'));
+    }
+} catch (Exception $e) {
+    error_log("Geocoding error for campsite '{$name}': " . $e->getMessage());
+}
+
 // Save guides
 $guide_names = $_POST['guide_name'] ?? [];
 $guide_phones = $_POST['guide_phone'] ?? [];
@@ -89,4 +119,10 @@ if (is_array($guide_names) && is_array($guide_phones)) {
   }
 }
 
-echo json_encode(['success'=>true,'campsite_id'=>$campsite_id]);
+echo json_encode([
+    'success' => true,
+    'campsite_id' => $campsite_id,
+    'geocoded' => $latitude !== null,
+    'coordinates' => $latitude !== null ? ['lat' => $latitude, 'lng' => $longitude] : null,
+    'message' => $latitude !== null ? 'Campsite created and automatically geocoded!' : 'Campsite created but geocoding failed - admin can add coordinates manually'
+]);

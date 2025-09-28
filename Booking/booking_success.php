@@ -32,7 +32,7 @@ $total = $_GET['total'] ?? '';
                 
                 <!-- Navigation -->
                 <div class="hidden md:flex items-center space-x-8">
-                    <a href="../Home.html" class="hover:text-[#F4FFC3] transition-colors duration-200">Home</a>
+                    <a href="../Home.php" class="hover:text-[#F4FFC3] transition-colors duration-200">Home</a>
                     <a href="../Campsites.html" class="hover:text-[#F4FFC3] transition-colors duration-200">Campsites</a>
                     <a href="../Reserve.html" class="hover:text-[#F4FFC3] transition-colors duration-200">Reserve</a>
                     <a href="../About.html" class="hover:text-[#F4FFC3] transition-colors duration-200">About Us</a>
@@ -81,7 +81,7 @@ $total = $_GET['total'] ?? '';
                     <p class="text-gray-600">We've sent a confirmation email with all the details. Please check your inbox.</p>
                     
                     <div class="space-y-3">
-                        <a href="../Home.html" class="inline-block bg-green-600 hover:bg-green-700 text-white py-3 px-6 rounded-lg font-medium transition-colors duration-300">
+                        <a href="../Home.php" class="inline-block bg-green-600 hover:bg-green-700 text-white py-3 px-6 rounded-lg font-medium transition-colors duration-300">
                             <i class="fas fa-home mr-2"></i>Return to Home
                         </a>
                         

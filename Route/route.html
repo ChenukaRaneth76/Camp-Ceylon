@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Camp Ceylon - Route Finder</title>
+
+<!-- Tailwind + Fonts + Alpine + AOS + Lottie + Swiper + FontAwesome -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+<script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+<link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="../CSS/Home.css">
+<link rel="stylesheet" href="../CSS/route.css">
+
+<!-- Google Maps API -->
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDxbmtOCSNiJVaKlcdoy6SqzQXFF78pNbM&libraries=places,directions"></script>
+
+<!-- Leaflet for Offline Maps -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+</head>
+<body class="font-[Roboto] bg-[#FBFFF1] text-[#333333] scroll-smooth">
+
+<!-- Navbar (same as Home.html) -->
+<nav class="bg-[#4DAF4A] text-[#F0FFF4] fixed w-full top-0 z-50 transition-all duration-300" x-data="{ showNav: true, lastScrollPosition: 0 }" x-init="window.addEventListener('scroll', () => { if(window.pageYOffset > lastScrollPosition && window.pageYOffset > 80){showNav=false;} else{showNav=true;} lastScrollPosition = window.pageYOffset; })" :class="{ '-translate-y-full': !showNav }">
+  <div class="max-w-7xl mx-auto px-4 py-3">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <img src="../IMG/lg.png" alt="Camp Ceylon" class="w-12 h-12 rounded-full shadow-lg object-cover" />
+        <span class="text-2xl font-extrabold bg-gradient-to-r from-white to-yellow-200 bg-clip-text text-transparent">
+          Camp Ceylon
+        </span>
+      </div>
+      <div class="hidden md:flex items-center space-x-8 font-['SriLankan']">
+        <a href="../Home.php" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Home</a>
+        <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+          <button @click="open = !open" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 group-hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300 flex items-center gap-1">
+            Campsites
+            <svg class="w-4 h-4 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div x-show="open" x-transition class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg py-2 z-50 border border-gray-100" @click.away="open = false">
+            <a href="../Campsites.html" class="block px-5 py-3 text-gray-800 hover:bg-primary/10 hover:text-primary transition-colors duration-150">Campsite Map</a>
+            <a href="../Reserve.html" class="block px-5 py-3 text-gray-800 hover:bg-primary/10 hover:text-primary transition-colors duration-150">All Campsites</a>
+          </div>
+        </div>
+        <a href="../About.html" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">About Us</a>
+        <a href="../Contact.html" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Contact</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Map -->
+<div id="map"></div>
+
+<!-- Route Panel -->
+<div class="route-panel">
+  <h2><i class="fas fa-route mr-2"></i>Route Finder</h2>
+  
+  <!-- Mode Selector -->
+  <div class="form-group">
+    <label><i class="fas fa-globe mr-1"></i>Map Mode</label>
+    <div class="mode-selector">
+      <button class="mode-btn active" data-mode="online">
+        <i class="fas fa-wifi"></i><br>Online
+      </button>
+      <button class="mode-btn" data-mode="offline">
+        <i class="fas fa-map-marked-alt"></i><br>Offline
+      </button>
+    </div>
+  </div>
+  
+  <div class="form-group">
+    <label for="startLocation"><i class="fas fa-map-marker-alt mr-1"></i>Your Location</label>
+    <input type="text" id="startLocation" placeholder="Enter your location or use current location" />
+    <button type="button" id="getLocationBtn" class="btn-location">
+      <i class="fas fa-crosshairs mr-1"></i>Get Current Location
+    </button>
+  </div>
+  
+  <div class="form-group">
+    <label for="destination"><i class="fas fa-campground mr-1"></i>Destination Campsite</label>
+    <select id="destination">
+      <option value="">Select a campsite</option>
+    </select>
+    <div id="campsiteInfo" class="campsite-info" style="display: none;">
+      <h4 id="campsiteName"></h4>
+      <p id="campsiteAddress"></p>
+    </div>
+  </div>
+  
+  <div class="form-group">
+    <label>Travel Mode</label>
+    <div class="travel-modes">
+      <button class="travel-mode-btn active" data-mode="DRIVING">
+        <i class="fas fa-car"></i><br>Drive
+      </button>
+      <button class="travel-mode-btn" data-mode="WALKING">
+        <i class="fas fa-walking"></i><br>Walk
+      </button>
+      <button class="travel-mode-btn" data-mode="TRANSIT">
+        <i class="fas fa-bus"></i><br>Transit
+      </button>
+    </div>
+  </div>
+  
+  <div id="routeInfo" class="route-info">
+    <h3><i class="fas fa-info-circle mr-1"></i>Route Information</h3>
+    <p><strong>Distance:</strong> <span id="routeDistance">-</span></p>
+    <p><strong>Duration:</strong> <span id="routeDuration">-</span></p>
+    <p><strong>Travel Mode:</strong> <span id="travelMode">-</span></p>
+  </div>
+  
+  <div id="loading" class="loading">
+    <i class="fas fa-spinner fa-spin mr-2"></i>Calculating route...
+  </div>
+  
+  <button id="routeBtn" class="btn-primary">
+    <i class="fas fa-route mr-2"></i>Show Route
+  </button>
+  
+  <button id="clearBtn" class="btn-primary" style="background-color: #6B7280; margin-top: 0.5rem;">
+    <i class="fas fa-times mr-2"></i>Clear Route
+  </button>
+  
+  <button id="downloadBtn" class="btn-primary" style="background-color: #059669; margin-top: 0.5rem;">
+    <i class="fas fa-download mr-2"></i>Download Route
+  </button>
+</div>
+
+<script>
+// Global variables
+let map;
+let directionsService;
+let directionsRenderer;
+let currentLocation = null;
+let selectedCampsite = null;
+let currentTravelMode = 'DRIVING';
+let campsites = [];
+let currentMode = 'online'; // 'online' or 'offline'
+let leafletMap = null;
+let leafletRoutingControl = null;
+
+// Initialize the map when the page loads
+function initMap() {
+    if (currentMode === 'online') {
+        initGoogleMaps();
+    } else {
+        initLeafletMap();
+    }
+    
+    // Get user's current location
+    getCurrentLocation();
+    
+    // Load campsites from database
+    loadCampsites();
+    
+    // Setup event listeners
+    setupEventListeners();
+}
+
+// Initialize Google Maps (Online Mode)
+function initGoogleMaps() {
+    map = new google.maps.Map(document.getElementById('map'), {
+        zoom: 8,
+        center: { lat: 7.8731, lng: 80.7718 }, // Sri Lanka center
+        mapTypeId: google.maps.MapTypeId.ROADMAP,
+        styles: [
+            {
+                featureType: 'poi',
+                elementType: 'labels',
+                stylers: [{ visibility: 'off' }]
+            }
+        ]
+    });
+
+    // Initialize directions service and renderer
+    directionsService = new google.maps.DirectionsService();
+    directionsRenderer = new google.maps.DirectionsRenderer({
+        draggable: false,
+        suppressMarkers: false,
+        polylineOptions: {
+            strokeColor: '#2F855A',
+            strokeWeight: 5,
+            strokeOpacity: 0.8
+        }
+    });
+    directionsRenderer.setMap(map);
+}
+
+// Initialize Leaflet Map (Offline Mode)
+function initLeafletMap() {
+    leafletMap = L.map('map').setView([7.8731, 80.7718], 8);
+    
+    // Use OpenStreetMap tiles (can be cached for offline use)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 18
+    }).addTo(leafletMap);
+}
+
+// Switch between online and offline modes
+function switchMode(mode) {
+    currentMode = mode;
+    
+    // Clear existing map
+    document.getElementById('map').innerHTML = '';
+    
+    // Update mode buttons
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+    
+    // Reinitialize map
+    initMap();
+    
+    // Show mode-specific message
+    if (mode === 'offline') {
+        alert('Offline Mode: Maps work without internet, but some features may be limited.');
+    }
+}
+
+// Get user's current location with improved accuracy
+function getCurrentLocation() {
+    if (navigator.geolocation) {
+        // Request high accuracy location
+        const options = {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 0
+        };
+        
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                console.log('Location obtained:', position.coords);
+                currentLocation = {
+                    lat: position.coords.latitude,
+                    lng: position.coords.longitude,
+                    accuracy: position.coords.accuracy
+                };
+                
+                // Show accuracy info
+                console.log(`Location accuracy: ${position.coords.accuracy} meters`);
+                
+                if (currentMode === 'online') {
+                    // Google Maps marker
+                    const marker = new google.maps.Marker({
+                        position: currentLocation,
+                        map: map,
+                        title: `Your Location (Accuracy: ${Math.round(position.coords.accuracy)}m)`,
+                        icon: {
+                            url: 'https://maps.google.com/mapfiles/ms/icons/blue-dot.png'
+                        }
+                    });
+                    
+                    // Accuracy circle removed as requested
+                    
+                    // Set map center to current location
+                    map.setCenter(currentLocation);
+                    map.setZoom(12);
+                    
+                    // Update the start location input
+                    const geocoder = new google.maps.Geocoder();
+                    geocoder.geocode({ location: currentLocation }, function(results, status) {
+                        if (status === 'OK' && results[0]) {
+                            document.getElementById('startLocation').value = results[0].formatted_address;
+                        } else {
+                            document.getElementById('startLocation').value = `Current Location (${currentLocation.lat.toFixed(4)}, ${currentLocation.lng.toFixed(4)})`;
+                        }
+                    });
+                } else {
+                    // Leaflet marker
+                    const marker = L.marker([currentLocation.lat, currentLocation.lng], {
+                        icon: L.divIcon({
+                            className: 'custom-div-icon',
+                            html: '<div style="background-color: #3B82F6; width: 20px; height: 20px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>',
+                            iconSize: [20, 20],
+                            iconAnchor: [10, 10]
+                        })
+                    }).addTo(leafletMap);
+                    
+                    marker.bindPopup(`Your Current Location<br>Accuracy: ${Math.round(position.coords.accuracy)}m`);
+                    
+                    // Accuracy circle removed as requested
+                    
+                    // Set map center to current location
+                    leafletMap.setView([currentLocation.lat, currentLocation.lng], 12);
+                    
+                    // Update the start location input with coordinates
+                    document.getElementById('startLocation').value = `Current Location (${currentLocation.lat.toFixed(4)}, ${currentLocation.lng.toFixed(4)})`;
+                }
+                
+                // Show success message
+                showLocationStatus('Location found successfully!', 'success');
+            },
+            function(error) {
+                console.error('Error getting location:', error);
+                let errorMessage = 'Could not get your location. ';
+                
+                switch(error.code) {
+                    case error.PERMISSION_DENIED:
+                        errorMessage += 'Location access denied. Please allow location access and refresh the page.';
+                        break;
+                    case error.POSITION_UNAVAILABLE:
+                        errorMessage += 'Location information unavailable.';
+                        break;
+                    case error.TIMEOUT:
+                        errorMessage += 'Location request timed out.';
+                        break;
+                    default:
+                        errorMessage += 'Unknown error occurred.';
+                        break;
+                }
+                
+                alert(errorMessage);
+                showLocationStatus('Location access failed', 'error');
+                
+                // Set default location (Sri Lanka center)
+                currentLocation = { lat: 7.8731, lng: 80.7718 };
+                document.getElementById('startLocation').value = 'Enter your location manually';
+            },
+            options
+        );
+    } else {
+        alert('Geolocation is not supported by this browser.');
+        showLocationStatus('Geolocation not supported', 'error');
+        currentLocation = { lat: 7.8731, lng: 80.7718 };
+        document.getElementById('startLocation').value = 'Enter your location manually';
+    }
+}
+
+// Show location status message
+function showLocationStatus(message, type) {
+    // Remove existing status message
+    const existingStatus = document.getElementById('locationStatus');
+    if (existingStatus) {
+        existingStatus.remove();
+    }
+    
+    // Create status message
+    const statusDiv = document.createElement('div');
+    statusDiv.id = 'locationStatus';
+    statusDiv.className = `location-status ${type}`;
+    statusDiv.innerHTML = `
+        <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} mr-2"></i>
+        ${message}
+    `;
+    
+    // Insert after the start location input
+    const startLocationInput = document.getElementById('startLocation');
+    startLocationInput.parentNode.insertBefore(statusDiv, startLocationInput.nextSibling);
+    
+    // Auto-hide after 5 seconds
+    setTimeout(() => {
+        if (statusDiv.parentNode) {
+            statusDiv.remove();
+        }
+    }, 5000);
+}
+
+// Load campsites from database
+async function loadCampsites() {
+    try {
+        const response = await fetch('get_campsites_for_routes.php');
+        const data = await response.json();
+        
+        if (data.success) {
+            campsites = data.campsites;
+            // Add approximate coordinates for known locations
+            addApproximateCoordinates();
+            populateCampsiteDropdown();
+            addCampsiteMarkers();
+        } else {
+            console.error('Error loading campsites:', data.error);
+            alert('Error loading campsites: ' + data.error);
+        }
+    } catch (error) {
+        console.error('Error fetching campsites:', error);
+        alert('Error loading campsites. Please try again.');
+    }
+}
+
+// Add approximate coordinates for known Sri Lankan locations
+function addApproximateCoordinates() {
+    const locationCoordinates = {
+        'Nuwara Eliya': { lat: 6.9497, lng: 80.7891 }, // Horton Plains area
+        'Hambantota': { lat: 6.1244, lng: 81.1185 }, // Yala area
+        'Polonnaruwa': { lat: 7.9403, lng: 81.0188 }, // Minneriya area
+        'Kalupahana': { lat: 6.7641, lng: 80.8463 }, // Gommoliya area
+        'Haputhale': { lat: 6.7641, lng: 80.8463 }, // Gommoliya area
+        'Colombo': { lat: 6.9271, lng: 79.8612 },
+        'Kandy': { lat: 7.2906, lng: 80.6337 },
+        'Galle': { lat: 6.0329, lng: 80.2169 },
+        'Anuradhapura': { lat: 8.3114, lng: 80.4037 },
+        'Trincomalee': { lat: 8.5874, lng: 81.2152 },
+        'Jaffna': { lat: 9.6615, lng: 80.0255 },
+        'Batticaloa': { lat: 7.7102, lng: 81.6924 },
+        'Ratnapura': { lat: 6.6828, lng: 80.4012 },
+        'Kurunegala': { lat: 7.4863, lng: 80.3623 },
+        'Negombo': { lat: 7.2086, lng: 79.8358 }
+    };
+    
+    campsites.forEach(campsite => {
+        const location = campsite.location;
+        if (locationCoordinates[location]) {
+            campsite.latitude = locationCoordinates[location].lat;
+            campsite.longitude = locationCoordinates[location].lng;
+        } else {
+            // Default to Sri Lanka center if location not found
+            campsite.latitude = 7.8731;
+            campsite.longitude = 80.7718;
+        }
+    });
+}
+
+// Populate campsite dropdown
+function populateCampsiteDropdown() {
+    const select = document.getElementById('destination');
+    select.innerHTML = '<option value="">Select a campsite</option>';
+    
+    campsites.forEach(campsite => {
+        const option = document.createElement('option');
+        option.value = campsite.id;
+        option.textContent = campsite.name;
+        select.appendChild(option);
+    });
+}
+
+// Add markers for all campsites
+function addCampsiteMarkers() {
+    campsites.forEach(campsite => {
+        if (currentMode === 'online') {
+            // Google Maps markers
+            const marker = new google.maps.Marker({
+                position: { lat: parseFloat(campsite.latitude), lng: parseFloat(campsite.longitude) },
+                map: map,
+                title: campsite.name,
+                icon: {
+                    url: 'https://maps.google.com/mapfiles/ms/icons/camping.png'
+                }
+            });
+            
+            // Add info window
+            const infoWindow = new google.maps.InfoWindow({
+                content: `
+                    <div style="padding: 10px; max-width: 250px;">
+                        <h3 style="margin: 0 0 10px 0; color: #2F855A;">${campsite.name}</h3>
+                        <p style="margin: 5px 0;"><strong>Location:</strong> ${campsite.location || 'N/A'}</p>
+                        <p style="margin: 5px 0;"><strong>Capacity:</strong> ${campsite.max_capacity || 'N/A'} people</p>
+                        <p style="margin: 5px 0;"><strong>Type:</strong> ${campsite.type || 'N/A'}</p>
+                        <p style="margin: 5px 0;"><strong>Status:</strong> ${campsite.status}</p>
+                        ${campsite.description ? `<p style="margin: 5px 0;"><strong>Description:</strong> ${campsite.description.substring(0, 100)}...</p>` : ''}
+                    </div>
+                `
+            });
+            
+            marker.addListener('click', function() {
+                infoWindow.open(map, marker);
+            });
+        } else {
+            // Leaflet markers
+            const marker = L.marker([parseFloat(campsite.latitude), parseFloat(campsite.longitude)], {
+                icon: L.divIcon({
+                    className: 'custom-div-icon',
+                    html: '<div style="background-color: #2F855A; width: 20px; height: 20px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>',
+                    iconSize: [20, 20],
+                    iconAnchor: [10, 10]
+                })
+            }).addTo(leafletMap);
+            
+            // Add popup
+            marker.bindPopup(`
+                <div style="padding: 5px;">
+                    <h4 style="margin: 0 0 5px 0; color: #2F855A;">${campsite.name}</h4>
+                    <p style="margin: 2px 0;"><strong>Location:</strong> ${campsite.location || 'N/A'}</p>
+                    <p style="margin: 2px 0;"><strong>Capacity:</strong> ${campsite.max_capacity || 'N/A'} people</p>
+                    <p style="margin: 2px 0;"><strong>Type:</strong> ${campsite.type || 'N/A'}</p>
+                    <p style="margin: 2px 0;"><strong>Status:</strong> ${campsite.status}</p>
+                    ${campsite.description ? `<p style="margin: 2px 0;"><strong>Description:</strong> ${campsite.description.substring(0, 80)}...</p>` : ''}
+                </div>
+            `);
+        }
+    });
+}
+
+// Setup event listeners
+function setupEventListeners() {
+    // Mode switching
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const mode = this.dataset.mode;
+            switchMode(mode);
+        });
+    });
+    
+    // Destination change
+    document.getElementById('destination').addEventListener('change', function() {
+        const campsiteId = this.value;
+        if (campsiteId) {
+            selectedCampsite = campsites.find(c => c.id == campsiteId);
+            showCampsiteInfo(selectedCampsite);
+        } else {
+            hideCampsiteInfo();
+        }
+    });
+    
+    // Travel mode buttons
+    document.querySelectorAll('.travel-mode-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Remove active class from all buttons
+            document.querySelectorAll('.travel-mode-btn').forEach(b => b.classList.remove('active'));
+            // Add active class to clicked button
+            this.classList.add('active');
+            // Update travel mode
+            currentTravelMode = this.dataset.mode;
+        });
+    });
+    
+    // Route button
+    document.getElementById('routeBtn').addEventListener('click', calculateRoute);
+    
+    // Clear button
+    document.getElementById('clearBtn').addEventListener('click', clearRoute);
+    
+    // Download button
+    document.getElementById('downloadBtn').addEventListener('click', downloadRoute);
+    
+    // Get location button
+    document.getElementById('getLocationBtn').addEventListener('click', function() {
+        this.disabled = true;
+        this.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Getting Location...';
+        getCurrentLocation();
+        setTimeout(() => {
+            this.disabled = false;
+            this.innerHTML = '<i class="fas fa-crosshairs mr-1"></i>Get Current Location';
+        }, 2000);
+    });
+    
+    // Start location autocomplete (only for online mode)
+    if (currentMode === 'online') {
+        const startInput = document.getElementById('startLocation');
+        const autocomplete = new google.maps.places.Autocomplete(startInput);
+        autocomplete.bindTo('bounds', map);
+    }
+}
+
+// Show campsite information
+function showCampsiteInfo(campsite) {
+    const infoDiv = document.getElementById('campsiteInfo');
+    const nameEl = document.getElementById('campsiteName');
+    const addressEl = document.getElementById('campsiteAddress');
+    
+    nameEl.textContent = campsite.name;
+    addressEl.textContent = campsite.location || 'Location not available';
+    
+    infoDiv.style.display = 'block';
+}
+
+// Hide campsite information
+function hideCampsiteInfo() {
+    document.getElementById('campsiteInfo').style.display = 'none';
+}
+
+// Calculate route
+function calculateRoute() {
+    const startLocation = document.getElementById('startLocation').value;
+    const destination = document.getElementById('destination').value;
+    
+    if (!startLocation) {
+        alert('Please enter your starting location.');
+        return;
+    }
+    
+    if (!destination) {
+        alert('Please select a destination campsite.');
+        return;
+    }
+    
+    if (!selectedCampsite) {
+        alert('Please select a valid campsite.');
+        return;
+    }
+    
+    showLoading(true);
+    
+    if (currentMode === 'online') {
+        calculateGoogleRoute(startLocation);
+    } else {
+        calculateLeafletRoute(startLocation);
+    }
+}
+
+// Calculate route using Google Maps (Online)
+function calculateGoogleRoute(startLocation) {
+    const request = {
+        origin: startLocation,
+        destination: { lat: parseFloat(selectedCampsite.latitude), lng: parseFloat(selectedCampsite.longitude) },
+        travelMode: google.maps.TravelMode[currentTravelMode],
+        unitSystem: google.maps.UnitSystem.METRIC,
+        avoidHighways: false,
+        avoidTolls: false
+    };
+    
+    directionsService.route(request, function(result, status) {
+        showLoading(false);
+        
+        if (status === 'OK') {
+            directionsRenderer.setDirections(result);
+            
+            // Display route information
+            const route = result.routes[0];
+            const leg = route.legs[0];
+            
+            document.getElementById('routeDistance').textContent = leg.distance.text;
+            document.getElementById('routeDuration').textContent = leg.duration.text;
+            document.getElementById('travelMode').textContent = getTravelModeText(currentTravelMode);
+            
+            document.getElementById('routeInfo').classList.add('show');
+            
+            // Center map on route
+            const bounds = new google.maps.LatLngBounds();
+            bounds.extend(leg.start_location);
+            bounds.extend(leg.end_location);
+            map.fitBounds(bounds);
+            
+        } else {
+            alert('Could not calculate route: ' + status);
+            console.error('Directions request failed:', status);
+        }
+    });
+}
+
+// Calculate route using Leaflet (Offline)
+function calculateLeafletRoute(startLocation) {
+    // For offline mode, we'll use current location or approximate coordinates
+    let startCoords;
+    
+    if (currentLocation) {
+        startCoords = [currentLocation.lat, currentLocation.lng];
+    } else {
+        // Use approximate coordinates for common Sri Lankan locations
+        const locationCoords = {
+            'Colombo': [6.9271, 79.8612],
+            'Kandy': [7.2906, 80.6337],
+            'Galle': [6.0329, 80.2169],
+            'Anuradhapura': [8.3114, 80.4037],
+            'Trincomalee': [8.5874, 81.2152]
+        };
+        
+        // Try to find coordinates based on input
+        for (const [city, coords] of Object.entries(locationCoords)) {
+            if (startLocation.toLowerCase().includes(city.toLowerCase())) {
+                startCoords = coords;
+                break;
+            }
+        }
+        
+        if (!startCoords) {
+            startCoords = [7.8731, 80.7718]; // Default to Sri Lanka center
+        }
+    }
+    
+    const endCoords = [parseFloat(selectedCampsite.latitude), parseFloat(selectedCampsite.longitude)];
+    
+    // Remove existing routing control
+    if (leafletRoutingControl) {
+        leafletMap.removeControl(leafletRoutingControl);
+    }
+    
+    // Create new routing control
+    leafletRoutingControl = L.Routing.control({
+        waypoints: [
+            L.latLng(startCoords[0], startCoords[1]),
+            L.latLng(endCoords[0], endCoords[1])
+        ],
+        lineOptions: {
+            styles: [{ color: '#2F855A', weight: 5, opacity: 0.8 }]
+        },
+        routeWhileDragging: false,
+        addWaypoints: false,
+        draggableWaypoints: false,
+        createMarker: function() { return null; }
+    }).addTo(leafletMap);
+    
+    // Calculate distance manually for offline mode
+    const distance = calculateDistance(startCoords[0], startCoords[1], endCoords[0], endCoords[1]);
+    const duration = calculateDuration(distance, currentTravelMode);
+    
+    document.getElementById('routeDistance').textContent = distance.toFixed(1) + ' km';
+    document.getElementById('routeDuration').textContent = duration;
+    document.getElementById('travelMode').textContent = getTravelModeText(currentTravelMode);
+    
+    document.getElementById('routeInfo').classList.add('show');
+    showLoading(false);
+}
+
+// Calculate distance between two points (Haversine formula)
+function calculateDistance(lat1, lon1, lat2, lon2) {
+    const R = 6371; // Earth's radius in kilometers
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+}
+
+// Calculate estimated duration based on distance and travel mode
+function calculateDuration(distance, mode) {
+    let speed; // km/h
+    
+    switch(mode) {
+        case 'DRIVING':
+            speed = 50; // Average driving speed in Sri Lanka
+            break;
+        case 'WALKING':
+            speed = 5; // Walking speed
+            break;
+        case 'TRANSIT':
+            speed = 30; // Public transport speed
+            break;
+        default:
+            speed = 50;
+    }
+    
+    const hours = distance / speed;
+    if (hours < 1) {
+        return Math.round(hours * 60) + ' minutes';
+    } else {
+        const wholeHours = Math.floor(hours);
+        const minutes = Math.round((hours - wholeHours) * 60);
+        return wholeHours + 'h ' + minutes + 'm';
+    }
+}
+
+// Clear route
+function clearRoute() {
+    if (currentMode === 'online') {
+        if (directionsRenderer) {
+            directionsRenderer.setDirections({ routes: [] });
+        }
+    } else {
+        if (leafletRoutingControl) {
+            leafletMap.removeControl(leafletRoutingControl);
+            leafletRoutingControl = null;
+        }
+    }
+    
+    document.getElementById('routeInfo').classList.remove('show');
+    document.getElementById('destination').value = '';
+    hideCampsiteInfo();
+    selectedCampsite = null;
+}
+
+// Show/hide loading
+function showLoading(show) {
+    const loading = document.getElementById('loading');
+    const routeBtn = document.getElementById('routeBtn');
+    
+    if (show) {
+        loading.classList.add('show');
+        routeBtn.disabled = true;
+    } else {
+        loading.classList.remove('show');
+        routeBtn.disabled = false;
+    }
+}
+
+// Download route as GPX file
+function downloadRoute() {
+    if (!selectedCampsite) {
+        alert('Please calculate a route first.');
+        return;
+    }
+    
+    const startLocation = document.getElementById('startLocation').value;
+    const distance = document.getElementById('routeDistance').textContent;
+    const duration = document.getElementById('routeDuration').textContent;
+    const travelMode = document.getElementById('travelMode').textContent;
+    
+    // Create GPX content
+    const gpxContent = `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Camp Ceylon Route Finder">
+  <metadata>
+    <name>Route to ${selectedCampsite.name}</name>
+    <desc>Route from ${startLocation} to ${selectedCampsite.name}</desc>
+    <time>${new Date().toISOString()}</time>
+  </metadata>
+  <trk>
+    <name>Route to ${selectedCampsite.name}</name>
+    <desc>Distance: ${distance}, Duration: ${duration}, Mode: ${travelMode}</desc>
+    <trkseg>
+      <trkpt lat="${currentLocation ? currentLocation.lat : '7.8731'}" lon="${currentLocation ? currentLocation.lng : '80.7718'}">
+        <name>Start: ${startLocation}</name>
+      </trkpt>
+      <trkpt lat="${selectedCampsite.latitude}" lon="${selectedCampsite.longitude}">
+        <name>Destination: ${selectedCampsite.name}</name>
+        <desc>${selectedCampsite.location}</desc>
+      </trkpt>
+    </trkseg>
+  </trk>
+</gpx>`;
+    
+    // Create and download file
+    const blob = new Blob([gpxContent], { type: 'application/gpx+xml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `route-to-${selectedCampsite.name.replace(/\s+/g, '-').toLowerCase()}.gpx`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    alert('Route downloaded successfully! You can use this GPX file with GPS devices or hiking apps.');
+}
+
+// Get travel mode text
+function getTravelModeText(mode) {
+    const modes = {
+        'DRIVING': 'Driving',
+        'WALKING': 'Walking',
+        'TRANSIT': 'Public Transit',
+        'BICYCLING': 'Bicycling'
+    };
+    return modes[mode] || mode;
+}
+
+// Initialize when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    // Show location permission request immediately
+    if (navigator.geolocation) {
+        // Request permission first
+        navigator.geolocation.getCurrentPosition(
+            function() {
+                console.log('Location permission granted');
+                showLocationStatus('Location permission granted!', 'success');
+            },
+            function(error) {
+                console.log('Location permission denied or error:', error);
+                showLocationStatus('Location permission needed for better accuracy', 'error');
+            },
+            { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+        );
+    }
+    
+    // Check if required libraries are loaded
+    if (currentMode === 'online') {
+        if (typeof google !== 'undefined' && google.maps) {
+            initMap();
+        } else {
+            console.error('Google Maps API not loaded');
+            alert('Google Maps API not loaded. Please check your API key.');
+        }
+    } else {
+        if (typeof L !== 'undefined') {
+            initMap();
+        } else {
+            console.error('Leaflet library not loaded');
+            alert('Leaflet library not loaded. Please check your internet connection.');
+        }
+    }
+});
+</script>
+</body>
+</html>
+

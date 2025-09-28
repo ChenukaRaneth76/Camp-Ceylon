@@ -1,16 +1,23 @@
 <?php
 session_start();
-// Check if user is logged in and is owner
+
+// Simple session-based authentication
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'owner') {
-    header('Location: ../Home.php');
-    exit();
+    // Check if this is an AJAX request
+    if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
+        header('Content-Type: application/json');
+        echo json_encode(['success' => false, 'error' => 'Unauthorized access']);
+        exit();
+    } else {
+        header('Location: ../Home.php');
+        exit();
+    }
 }
+
+$owner_id = $_SESSION['user_id'];
 
 require_once '../SQL/db_connect.php';
 $conn = db_connect();
-
-// Get owner's campsites
-$owner_id = $_SESSION['user_id'];
 $stmt = $conn->prepare("
     SELECT * FROM campsites 
     WHERE owner_id = ? 
@@ -73,7 +80,8 @@ $pending_approvals = $stmt->get_result()->fetch_assoc()['pending_approvals'];
     showEditModal: false,
     selectedCampsite: null,
     showDeleteModal: false,
-    campsiteToDelete: null
+    campsiteToDelete: null,
+    showAddGuideModal: false
 }">
     
     <!-- Header -->
@@ -117,6 +125,11 @@ $pending_approvals = $stmt->get_result()->fetch_assoc()['pending_approvals'];
                         :class="activeTab === 'bookings' ? 'border-b-2 border-blue-500 text-blue-600' : 'text-gray-500 hover:text-gray-700'"
                         class="py-4 px-1 font-medium transition-all duration-200">
                     <i class="fas fa-calendar-check mr-2"></i>Bookings
+                </button>
+                <button @click="activeTab = 'guides'" 
+                        :class="activeTab === 'guides' ? 'border-b-2 border-blue-500 text-blue-600' : 'text-gray-500 hover:text-gray-700'"
+                        class="py-4 px-1 font-medium transition-all duration-200">
+                    <i class="fas fa-user-tie mr-2"></i>Guides
                 </button>
             </div>
         </div>
@@ -232,43 +245,41 @@ $pending_approvals = $stmt->get_result()->fetch_assoc()['pending_approvals'];
             </div>
 
             <!-- Campsites Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
                 <?php foreach ($owner_campsites as $campsite): ?>
-                <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover">
-                    <div class="relative h-48 bg-gradient-to-br from-blue-400 to-purple-600">
+                <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover h-full flex flex-col">
+                    <div class="relative h-40 sm:h-48 bg-gradient-to-br from-blue-400 to-purple-600 flex-shrink-0">
                         <div class="absolute inset-0 bg-black/20"></div>
-                        <div class="absolute top-4 right-4">
-                            <span class="px-3 py-1 text-xs font-medium rounded-full 
+                        <div class="absolute top-3 right-3">
+                            <span class="px-2 py-1 text-xs font-medium rounded-full 
                                 <?php echo $campsite['status'] === 'active' ? 'bg-green-100 text-green-800' : 
                                     ($campsite['status'] === 'pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'); ?>">
                                 <?php echo ucfirst($campsite['status']); ?>
                             </span>
                         </div>
-                        <div class="absolute bottom-4 left-4 text-white">
-                            <h3 class="text-xl font-bold"><?php echo htmlspecialchars($campsite['name']); ?></h3>
-                            <p class="text-blue-100"><?php echo htmlspecialchars($campsite['type']); ?></p>
+                        <div class="absolute bottom-3 left-3 text-white">
+                            <h3 class="text-lg sm:text-xl font-bold truncate"><?php echo htmlspecialchars($campsite['name']); ?></h3>
+                            <p class="text-blue-100 text-sm"><?php echo htmlspecialchars($campsite['type']); ?></p>
                         </div>
                     </div>
                     
-                    <div class="p-6">
-                        <p class="text-gray-600 mb-4 line-clamp-2"><?php echo htmlspecialchars($campsite['description'] ?: 'A beautiful campsite with stunning natural surroundings.'); ?></p>
+                    <div class="p-4 sm:p-6 flex-grow flex flex-col">
+                        <p class="text-gray-600 mb-4 line-clamp-2 text-sm"><?php echo htmlspecialchars($campsite['description'] ?: 'A beautiful campsite with stunning natural surroundings.'); ?></p>
                         
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="text-sm text-gray-500">
-                                <p>Base Price: Rs. <?php echo number_format($campsite['base_price'], 2); ?></p>
-                                <p>Local: Rs. <?php echo number_format($campsite['local_price'], 2); ?></p>
-                                <p>Foreign: Rs. <?php echo number_format($campsite['foreign_price'], 2); ?></p>
-                            </div>
+                        <div class="text-sm text-gray-500 mb-4 flex-grow">
+                            <p class="mb-1">Base: Rs. <?php echo number_format($campsite['base_price'], 2); ?></p>
+                            <p class="mb-1">Local: Rs. <?php echo number_format($campsite['local_price'], 2); ?></p>
+                            <p class="mb-1">Foreign: Rs. <?php echo number_format($campsite['foreign_price'], 2); ?></p>
                         </div>
 
-                        <div class="flex space-x-2">
+                        <div class="flex flex-col sm:flex-row gap-2 mt-auto">
                             <button @click="selectedCampsite = <?php echo htmlspecialchars(json_encode($campsite)); ?>; showEditModal = true" 
-                                    class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">
-                                <i class="fas fa-edit mr-2"></i>Edit
+                                    class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200">
+                                <i class="fas fa-edit mr-1"></i>Edit
                             </button>
                             
                             <select @change="if($event.target.value === 'delete') { campsiteToDelete = <?php echo $campsite['id']; ?>; showDeleteModal = true; $event.target.value = ''; } else if($event.target.value === 'status') { updateCampsiteStatus(<?php echo $campsite['id']; ?>, $event.target.value); $event.target.value = ''; }" 
-                                    class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 border-0">
+                                    class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 border-0">
                                 <option value="">Actions</option>
                                 <option value="status">Change Status</option>
                                 <option value="delete">Delete</option>
@@ -321,6 +332,36 @@ $pending_approvals = $stmt->get_result()->fetch_assoc()['pending_approvals'];
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><?php echo date('M d, Y', strtotime($booking['created_at'])); ?></td>
                             </tr>
                             <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Guides Tab -->
+        <div x-show="activeTab === 'guides'" class="space-y-6">
+            <div class="flex justify-between items-center">
+                <h2 class="text-2xl font-bold text-gray-900">Manage Guides</h2>
+                <button @click="showAddGuideModal = true" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-all duration-200">
+                    <i class="fas fa-plus mr-2"></i>Add Guide
+                </button>
+            </div>
+            
+            <!-- Guides List -->
+            <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Guide Name</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Campsite</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Added Date</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200" id="guidesTableBody">
+                            <!-- Guides will be loaded here via JavaScript -->
                         </tbody>
                     </table>
                 </div>
@@ -536,6 +577,49 @@ $pending_approvals = $stmt->get_result()->fetch_assoc()['pending_approvals'];
         </div>
     </div>
 
+    <!-- Add Guide Modal -->
+    <div x-show="showAddGuideModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" x-transition>
+        <div class="bg-white rounded-xl shadow-2xl p-8 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-900">Add New Guide</h3>
+                <button @click="showAddGuideModal = false" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="addGuideForm" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Select Campsite *</label>
+                    <select name="campsite_id" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">Choose a campsite</option>
+                        <?php foreach ($owner_campsites as $campsite): ?>
+                        <option value="<?php echo $campsite['id']; ?>"><?php echo htmlspecialchars($campsite['name']); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Guide Name *</label>
+                    <input type="text" name="guide_name" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="e.g., John Smith">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number *</label>
+                    <input type="tel" name="guide_phone" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="e.g., 0712345678">
+                </div>
+                
+                <div class="flex justify-end space-x-4">
+                    <button type="button" @click="showAddGuideModal = false" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all duration-200">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200">
+                        <i class="fas fa-plus mr-2"></i>Add Guide
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
         // Add Campsite Form Handler
         document.getElementById('addCampsiteForm').addEventListener('submit', async function(e) {
@@ -655,6 +739,119 @@ $pending_approvals = $stmt->get_result()->fetch_assoc()['pending_approvals'];
             
             showDeleteModal = false;
         }
+
+        // Load Guides
+        async function loadGuides() {
+            try {
+                const response = await fetch('get_guides.php');
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayGuides(result.guides);
+                } else {
+                    console.error('Error loading guides:', result.error);
+                }
+            } catch (error) {
+                console.error('Error loading guides:', error);
+            }
+        }
+
+        // Display Guides in Table
+        function displayGuides(guides) {
+            const tbody = document.getElementById('guidesTableBody');
+            tbody.innerHTML = '';
+            
+            if (guides.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">No guides found</td></tr>';
+                return;
+            }
+            
+            guides.forEach(guide => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${guide.guide_name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${guide.guide_phone}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${guide.campsite_name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${new Date(guide.created_at).toLocaleDateString()}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="deleteGuide(${guide.id})" class="text-red-600 hover:text-red-900">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Add Guide Form Handler
+        document.getElementById('addGuideForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            try {
+                const response = await fetch('add_guide.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Guide added successfully!');
+                    showAddGuideModal = false;
+                    this.reset();
+                    loadGuides(); // Reload guides list
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error occurred while adding guide');
+                console.error(error);
+            }
+        });
+
+        // Delete Guide
+        async function deleteGuide(guideId) {
+            if (!confirm('Are you sure you want to delete this guide?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('delete_guide.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        guide_id: guideId
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Guide deleted successfully!');
+                    loadGuides(); // Reload guides list
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error occurred while deleting guide');
+                console.error(error);
+            }
+        }
+
+        // Load guides when guides tab is clicked
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add click listener to guides tab
+            const guidesTab = document.querySelector('button[\\@click="activeTab = \'guides\'"]');
+            if (guidesTab) {
+                guidesTab.addEventListener('click', function() {
+                    setTimeout(loadGuides, 100); // Small delay to ensure tab is visible
+                });
+            }
+        });
     </script>
 </body>
 </html> 

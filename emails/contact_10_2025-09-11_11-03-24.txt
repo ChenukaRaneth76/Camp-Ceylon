@@ -1,0 +1,16 @@
+
+========================================
+CONTACT FORM SUBMISSION (EMAIL SENT)
+========================================
+Message ID: #10
+Date: 2025-09-11 11:03:24
+From: Debug Test <debug@test.com>
+Subject: Debug Test
+
+Message:
+This is a debug test message to check what's happening with the contact form.
+
+========================================
+REPLY TO: debug@test.com
+EMAIL SENT TO: info.campceylon@gmail.com
+========================================

@@ -74,7 +74,7 @@ try {
 
                 <!-- Navigation -->
                 <div class="hidden md:flex items-center space-x-8">
-                    <a href="../Home.html" class="hover:text-[#F4FFC3] transition-colors duration-200">Home</a>
+                    <a href="../Home.php" class="hover:text-[#F4FFC3] transition-colors duration-200">Home</a>
                     <a href="../Campsites.html" class="hover:text-[#F4FFC3] transition-colors duration-200">Campsites</a>
                     <a href="../Reserve.html" class="hover:text-[#F4FFC3] transition-colors duration-200">Reserve</a>
                     <a href="../About.html" class="hover:text-[#F4FFC3] transition-colors duration-200">About Us</a>
@@ -217,7 +217,7 @@ try {
             const bookingDataInput = document.createElement('input');
             bookingDataInput.type = 'hidden';
             bookingDataInput.name = 'booking_data';
-            bookingDataInput.value = '<?php echo json_encode($booking_data); ?>';
+            bookingDataInput.value = '<?php echo addslashes(json_encode($booking_data)); ?>';
             form.appendChild(bookingDataInput);
             
             // Add total amount
@@ -231,7 +231,7 @@ try {
             const campsiteInput = document.createElement('input');
             campsiteInput.type = 'hidden';
             campsiteInput.name = 'campsite_name';
-            campsiteInput.value = '<?php echo htmlspecialchars($campsite_name); ?>';
+            campsiteInput.value = '<?php echo addslashes($campsite_name); ?>';
             form.appendChild(campsiteInput);
             
             // Submit the form

@@ -1,0 +1,15 @@
+
+========================================
+CONTACT FORM SUBMISSION (TEST)
+========================================
+Message ID: #15
+Date: 2025-09-11 11:10:26
+From: Test User <test@example.com>
+Subject: Test Subject
+
+Message:
+This is a test message
+
+========================================
+REPLY TO: test@example.com
+========================================

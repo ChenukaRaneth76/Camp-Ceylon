@@ -8,13 +8,15 @@
   <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
   <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
   <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
   <link rel="stylesheet" href="CSS/Home.css">
-  <script src="JS/Home.js"></script>
+  <script src="JS/About.js" defer></script>
 </head>
 <body class="font-[Roboto] bg-[#FBFFF1] text-[#333333] scroll-smooth">
 
@@ -39,7 +41,7 @@
 
       <!-- Desktop Navigation -->
       <div class="hidden md:flex items-center space-x-8 font-['SriLankan']">
-        <a href="Home.html" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Home</a>
+        <a href="Home.php" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Home</a>
         <!-- Campsites Dropdown -->
         <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
           <button @click="open = !open" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 group-hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300 flex items-center gap-1">
@@ -52,8 +54,8 @@
           </div>
         </div>
         <a href="About.html" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">About Us</a>
-        <a href="Contact.html" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Contact</a>
-        <a href="route.html" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Track Route</a>
+        <a href="contact/Contact.html" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Contact</a>
+        <a href="Route/route.html" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Track Route</a>
       </div>
       <!-- Right Section -->
       <div class="hidden md:flex items-center space-x-4">
@@ -87,9 +89,20 @@
         </div>
       </div>
       <!-- Mobile Menu Button -->
-      <button class="md:hidden text-white p-2 focus:outline-none">
+      <button class="md:hidden text-white p-2 focus:outline-none" onclick="toggleMobileMenu()">
         <i class="fas fa-bars text-2xl"></i>
       </button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="md:hidden hidden">
+      <div class="pt-4 pb-3 space-y-3">
+        <a href="Home.php" class="block px-4 py-2 hover:bg-secondary hover:text-dark rounded-lg transition-colors duration-200">Home</a>
+        <a href="Campsites.html" class="block px-4 py-2 hover:bg-secondary hover:text-dark rounded-lg transition-colors duration-200">Campsites</a>
+        <a href="About.html" class="block px-4 py-2 hover:bg-secondary hover:text-dark rounded-lg transition-colors duration-200">About Us</a>
+        <a href="contact/Contact.html" class="block px-4 py-2 hover:bg-secondary hover:text-dark rounded-lg transition-colors duration-200">Contact</a>
+        <a href="Route/route.html" class="block px-4 py-2 hover:bg-secondary hover:text-dark rounded-lg transition-colors duration-200">Track Route</a>
+      </div>
     </div>
   </div>
 </nav>
@@ -139,7 +152,7 @@
         </div>
       </div>
       <div class="relative" data-aos="fade-left">
-        <img src="IMG/vision.png" alt="Our Mission" class="rounded-lg shadow-xl">
+        <img src="IMG/vision.jpg" alt="Our Mission" class="rounded-lg shadow-xl">
         <div class="absolute -bottom-6 -right-6 bg-green-600 text-white p-6 rounded-lg shadow-lg">
           <p class="text-xl font-bold font-['SriLankan']">Since 2023</p>
           <p>Making camping accessible</p>
@@ -256,7 +269,7 @@
         <!-- Main Feature Demo -->
         <div class="bg-white rounded-2xl p-8 shadow-xl">
           <div class="relative h-[400px] rounded-xl overflow-hidden">
-            <img src="IMG/tracking.png" alt="Service Demo" class="w-full h-full object-cover">
+            <img src="IMG/tracking.jpg" alt="Service Demo" class="w-full h-full object-cover">
             <!-- Overlay Features -->
             <div class="absolute top-4 right-4 flex gap-2">
               <div class="bg-white/90 backdrop-blur-sm rounded-lg p-2 flex items-center gap-2">
@@ -353,7 +366,7 @@
             </div>
             <div class="relative ml-0 md:ml-12 mt-8 md:mt-0 z-10">
               <div class="absolute -top-4 -left-4 w-28 h-28 bg-green-200 rounded-lg -z-10"></div>
-              <img src="IMG/DP.png" alt="Josh D." class="w-24 h-24 rounded-lg object-cover border-4 border-white shadow-lg relative z-10" />
+              <img src="IMG/DP.jpg" alt="Josh D." class="w-24 h-24 rounded-lg object-cover border-4 border-white shadow-lg relative z-10" />
               <svg class="absolute -bottom-4 -right-4 w-16 h-16" fill="none" viewBox="0 0 64 64">
                 <rect x="8" y="8" width="48" height="48" stroke="#4DAF4A" stroke-width="2" />
                 <line x1="0" y1="64" x2="64" y2="0" stroke="#A8D8B9" stroke-width="2"/>
@@ -382,7 +395,7 @@
             </div>
             <div class="relative ml-0 md:ml-12 mt-8 md:mt-0 z-10">
               <div class="absolute -top-4 -left-4 w-28 h-28 bg-green-200 rounded-lg -z-10"></div>
-              <img src="IMG/SAILOR.png" alt="Sailor" class="w-24 h-24 rounded-lg object-cover border-4 border-white shadow-lg relative z-10" />
+              <img src="IMG/SAILOR.jpg" alt="Sailor" class="w-24 h-24 rounded-lg object-cover border-4 border-white shadow-lg relative z-10" />
               <svg class="absolute -bottom-4 -right-4 w-16 h-16" fill="none" viewBox="0 0 64 64">
                 <rect x="8" y="8" width="48" height="48" stroke="#4DAF4A" stroke-width="2" />
                 <line x1="0" y1="64" x2="64" y2="0" stroke="#A8D8B9" stroke-width="2"/>
@@ -411,7 +424,7 @@
             </div>
             <div class="relative ml-0 md:ml-12 mt-8 md:mt-0 z-10">
               <div class="absolute -top-4 -left-4 w-28 h-28 bg-green-200 rounded-lg -z-10"></div>
-              <img src="IMG/HIMAL.png" alt="Nimal F." class="w-24 h-24 rounded-lg object-cover border-4 border-white shadow-lg relative z-10" />
+              <img src="IMG/HIMAL.jpg" alt="Nimal F." class="w-24 h-24 rounded-lg object-cover border-4 border-white shadow-lg relative z-10" />
               <svg class="absolute -bottom-4 -right-4 w-16 h-16" fill="none" viewBox="0 0 64 64">
                 <rect x="8" y="8" width="48" height="48" stroke="#4DAF4A" stroke-width="2" />
                 <line x1="0" y1="64" x2="64" y2="0" stroke="#A8D8B9" stroke-width="2"/>
@@ -490,10 +503,10 @@
       <div class="space-y-4">
         <h3 class="text-xl font-bold text-white">Quick Links</h3>
         <ul class="grid grid-cols-2 gap-2">
-          <li><a href="Home.html" class="text-gray-200 hover:text-secondary transition-colors duration-200">Home</a></li>
+          <li><a href="Home.php" class="text-gray-200 hover:text-secondary transition-colors duration-200">Home</a></li>
           <li><a href="About.html" class="text-gray-200 hover:text-secondary transition-colors duration-200">About Us</a></li>
           <li><a href="Campsites.html" class="text-gray-200 hover:text-secondary transition-colors duration-200">Campsites</a></li>
-          <li><a href="Contact.html" class="text-gray-200 hover:text-secondary transition-colors duration-200">Contact</a></li>
+          <li><a href="contact/Contact.html" class="text-gray-200 hover:text-secondary transition-colors duration-200">Contact</a></li>
           <li><a href="#" class="text-gray-200 hover:text-secondary transition-colors duration-200">Privacy Policy</a></li>
           <li><a href="#" class="text-gray-200 hover:text-secondary transition-colors duration-200">Terms of Service</a></li>
         </ul>
@@ -571,62 +584,6 @@ class="fixed bottom-6 right-6 bg-primary text-white p-4 rounded-full shadow-lg h
     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
   </svg>
 </button>
-
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    // Initialize AOS
-    AOS.init({
-      duration: 1000,
-      once: true,
-      offset: 100
-    });
-  });
-</script>
-
-<script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      // Initialize AOS
-      AOS.init();
-
-      // Initialize Swiper
-      const testimonialSwiper = new Swiper('.testimonialSwiper', {
-        // Optional parameters
-        slidesPerView: 1,
-        spaceBetween: 30,
-        loop: true,
-        autoplay: {
-          delay: 3000,
-          disableOnInteraction: false,
-        },
-        // Responsive breakpoints
-        breakpoints: {
-          640: {
-            slidesPerView: 1,
-          },
-          768: {
-            slidesPerView: 2,
-          },
-        },
-        // Navigation arrows
-        navigation: {
-          nextEl: '.swiper-button-next',
-          prevEl: '.swiper-button-prev',
-        },
-        // Pagination
-        pagination: {
-          el: '.swiper-pagination',
-          clickable: true,
-        },
-        // Effect
-        effect: 'slide',
-        speed: 800,
-      });
-    });
-  </script>
-
 
 </body>
 </html>

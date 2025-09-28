@@ -1,6 +1,11 @@
 <?php
-// Simple permission PDF generation that avoids TCPDF compatibility issues
+// Enhanced permission PDF generation with better error handling and PHP 8.3 compatibility
 try {
+    // Clear any output buffer to prevent PDF corruption
+    if (ob_get_level()) {
+        ob_end_clean();
+    }
+    
     require_once '../libs/tcpdf/tcpdf.php';
     
     // Use real booking data
@@ -26,12 +31,21 @@ try {
         'sign_title' => 'Department of Wildlife Conservation',
     ];
 
+    // Create new PDF document with proper settings for PHP 8.3
     $pdf = new TCPDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
+    
+    // Set document information
     $pdf->SetCreator('Camp Ceylon');
     $pdf->SetAuthor('Camp Ceylon');
     $pdf->SetTitle('Permission Document - Camp Ceylon');
     $pdf->SetSubject('Permission Document');
+    
+    // Set margins
     $pdf->SetMargins(20, 30, 20);
+    $pdf->SetHeaderMargin(5);
+    $pdf->SetFooterMargin(10);
+    
+    // Add a page
     $pdf->AddPage();
 
     // Header
@@ -67,7 +81,18 @@ try {
     $pdf->SetFont('helvetica', '', 11);
     $pdf->Cell(0, 7, 'Thanking you,', 0, 1, 'L');
     $pdf->Ln(10);
+    
+    // Add signature image
+    $signature_path = '../IMG/signature.png';
+    if (file_exists($signature_path)) {
+        $pdf->Image($signature_path, 15, $pdf->GetY(), 40, 0, 'PNG');
+    }
+    
+    // Signature text
+    $pdf->SetFont('helvetica', '', 11);
+    $pdf->SetXY(60, $pdf->GetY() + 5);
     $pdf->Cell(0, 7, $permission_data['sign_name'], 0, 1, 'L');
+    $pdf->SetXY(60, $pdf->GetY());
     $pdf->Cell(0, 7, $permission_data['sign_title'], 0, 1, 'L');
 
     // Output PDF as string (for email attachment or download)
@@ -87,5 +112,4 @@ try {
     $permission_pdf_content .= "Check-in: " . ($booking_data['check_in'] ?? 'Not Set') . "\n";
     $permission_pdf_content .= "Check-out: " . ($booking_data['check_out'] ?? 'Not Set') . "\n";
     $permission_pdf_content .= "\nPermission granted for camping at the specified facility.";
-}
-?> 
+} 

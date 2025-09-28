@@ -41,12 +41,12 @@ $users = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                     <li><a href="admin.php" class="flex items-center gap-3 text-lg font-semibold hover:text-yellow-200 transition"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
                     <li><a href="users.php" class="flex items-center gap-3 text-lg font-semibold text-yellow-200"><i class="fas fa-users"></i> Users</a></li>
                     <li><a href="bookings.php" class="flex items-center gap-3 text-lg font-semibold hover:text-yellow-200 transition"><i class="fas fa-calendar-check"></i> Bookings</a></li>
-                    <li><a href="campsites.php" class="flex items-center gap-3 text-lg font-semibold hover:text-yellow-200 transition"><i class="fas fa-campground"></i> Campsites</a></li>
+                    <li><a href="campsites.html" class="flex items-center gap-3 text-lg font-semibold hover:text-yellow-200 transition"><i class="fas fa-campground"></i> Campsites</a></li>
                     <li><a href="permissions.php" class="flex items-center gap-3 text-lg font-semibold hover:text-yellow-200 transition"><i class="fas fa-file-signature"></i> Permissions</a></li>
-                    <li><a href="#" class="flex items-center gap-3 text-lg font-semibold hover:text-yellow-200 transition"><i class="fas fa-chart-bar"></i> Reports</a></li>
+                    <li><a href="Mails.php" class="flex items-center gap-3 text-lg font-semibold hover:text-yellow-200 transition"><i class="fas fa-chart-bar"></i>Mails & Notifications</a></li>
                 </ul>
             </nav>
-            <a href="../logout.php" class="mt-10 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-primary font-semibold shadow hover:bg-primary hover:text-white transition-all duration-200"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a href="../logout.php" class="mt-10 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-[#4DAF4A] font-semibold shadow hover:bg-[#4DAF4A] hover:text-white transition-all duration-200"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </aside>
 
         <!-- Main Content -->

@@ -41,7 +41,7 @@ $campsite_name = $_POST['campsite_name'];
 
                 <!-- Navigation -->
                 <div class="hidden md:flex items-center space-x-8">
-                    <a href="../Home.html" class="hover:text-[#F4FFC3] transition-colors duration-200">Home</a>
+                    <a href="../Home.php" class="hover:text-[#F4FFC3] transition-colors duration-200">Home</a>
                     <a href="../Campsites.html" class="hover:text-[#F4FFC3] transition-colors duration-200">Campsites</a>
                     <a href="../Reserve.html" class="hover:text-[#F4FFC3] transition-colors duration-200">Reserve</a>
                     <a href="../About.html" class="hover:text-[#F4FFC3] transition-colors duration-200">About Us</a>
@@ -226,6 +226,10 @@ $campsite_name = $_POST['campsite_name'];
                 return;
             }
 
+            // Debug: Log the booking data
+            console.log('Selected payment method:', selectedMethod.value);
+            console.log('Booking data:', <?php echo json_encode($booking_data); ?>);
+
             // Create form to submit to save_booking.php
             const form = document.createElement('form');
             form.method = 'POST';
@@ -235,7 +239,7 @@ $campsite_name = $_POST['campsite_name'];
             const bookingDataInput = document.createElement('input');
             bookingDataInput.type = 'hidden';
             bookingDataInput.name = 'booking_data';
-            bookingDataInput.value = '<?php echo json_encode($booking_data); ?>';
+            bookingDataInput.value = '<?php echo addslashes(json_encode($booking_data)); ?>';
             form.appendChild(bookingDataInput);
             
             // Add payment method
@@ -244,6 +248,27 @@ $campsite_name = $_POST['campsite_name'];
             paymentMethodInput.name = 'payment_method';
             paymentMethodInput.value = selectedMethod.value;
             form.appendChild(paymentMethodInput);
+            
+            // Add total amount
+            const totalAmountInput = document.createElement('input');
+            totalAmountInput.type = 'hidden';
+            totalAmountInput.name = 'total_amount';
+            totalAmountInput.value = '<?php echo $total_amount; ?>';
+            form.appendChild(totalAmountInput);
+            
+            // Add campsite name
+            const campsiteNameInput = document.createElement('input');
+            campsiteNameInput.type = 'hidden';
+            campsiteNameInput.name = 'campsite_name';
+            campsiteNameInput.value = '<?php echo addslashes($campsite_name); ?>';
+            form.appendChild(campsiteNameInput);
+            
+            // Debug: Log form data before submission
+            console.log('Form data being submitted:');
+            console.log('booking_data:', bookingDataInput.value);
+            console.log('payment_method:', paymentMethodInput.value);
+            console.log('total_amount:', totalAmountInput.value);
+            console.log('campsite_name:', campsiteNameInput.value);
             
             // Submit the form
             document.body.appendChild(form);

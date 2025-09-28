@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once 'SQL/db_connect.php'; // Path to your DB connection
+require_once 'libs/jwt_config.php'; // JWT configuration
 
 function is_ajax() {
     return isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
@@ -21,6 +22,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $user = $result->fetch_assoc();
 
     if ($user && password_verify($password, $user['password'])) {
+        // Generate JWT tokens
+        $access_token = generateJWTToken($user);
+        $refresh_token = generateRefreshToken($user);
+        
+        // Set JWT token cookie
+        setJWTTokenCookie($access_token);
+        
+        // Also set refresh token cookie
+        setcookie('refresh_token', $refresh_token, time() + JWT_REFRESH_TOKEN_EXPIRE, '/', '', false, true);
+        
+        // Keep session for backward compatibility (optional)
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['username'] = $user['username'];
         $_SESSION['role'] = $user['role'];
@@ -40,7 +52,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'role' => $user['role'],
                 'is_admin' => $is_admin,
                 'is_owner' => $is_owner,
-                'redirect_url' => $is_admin ? 'Admin/admin.php' : ($is_owner ? 'Owner/campsiteowner.php' : 'Home.html')
+                'redirect_url' => $is_admin ? 'Admin/admin.php' : ($is_owner ? 'Owner/campsiteowner.php' : 'Home.php'),
+                'token' => $access_token, // Include token in response for frontend use
+                'user' => [
+                    'id' => $user['id'],
+                    'username' => $user['username'],
+                    'role' => $user['role'],
+                    'full_name' => $user['full_name'],
+                    'profile_image' => $user['profile_image'] ?? null
+                ]
             ]);
             exit();
         } else {
@@ -49,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } elseif ($is_owner) {
                 header('Location: Owner/campsiteowner.php');
             } else {
-                header('Location: Home.html');
+                header('Location: Home.php');
             }
             exit();
         }
@@ -84,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </form>
         <div class="text-center mt-4 text-gray-600">
             Don't have an account?
-            <a href="#" onclick="window.location.href='Home.html#signup'" class="text-green-700 font-semibold hover:underline ml-1">Sign up</a>
+            <a href="#" onclick="window.location.href='Home.php#signup'" class="text-green-700 font-semibold hover:underline ml-1">Sign up</a>
         </div>
     </div>
 </body>

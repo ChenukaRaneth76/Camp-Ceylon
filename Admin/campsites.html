@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campsites Management - Camp Ceylon Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body class="bg-[#FBFFF1] min-h-screen" x-data="{
+    filterStatus: '',
+    filterType: '',
+    campsites: [
+        {
+            id: 1,
+            name: 'Hulangala',
+            location: 'Hulangala',
+            type: 'Private',
+            status: 'active',
+            base_price: 500.00,
+            local_price: 500.00,
+            foreign_price: 500.00,
+            owner_id: 8,
+            username: 'Lahiru',
+            full_name: 'Lahiru Ravihansa',
+            created_at: '2024-02-05 16:20:00',
+            image: '../IMG/hulangala.jpg'
+        },
+        {
+            id: 2,
+            name: 'Wangedigala',
+            location: 'Kalupahana',
+            type: 'Government',
+            status: 'active',
+            base_price: 500.00,
+            local_price: 250.00,
+            foreign_price: 500.00,
+            owner_id: 8,
+            username: 'Lahiru',
+            full_name: 'Lahiru Ravihansa',
+            created_at: '2024-02-10 11:30:00',
+            image: '../IMG/wangedigala.jpg'
+        },
+        {
+            id: 3,
+            name: 'Blue beach Island',
+            location: 'Blue beach Island',
+            type: 'Private',
+            status: 'active',
+            base_price: 1000.00,
+            local_price: 1000.00,
+            foreign_price: 2000.00,
+            owner_id: 8,
+            username: 'Lahiru',
+            full_name: 'Lahiru Ravihansa',
+            created_at: '2024-02-15 13:10:00',
+            image: '../IMG/Blue beach Island.jpg'
+        },
+        {
+            id: 4,
+            name: 'Bambaragala Pathana',
+            location: 'Bambaragala Pathana',
+            type: 'Private',
+            status: 'active',
+            base_price: 500.00,
+            local_price: 250.00,
+            foreign_price: 750.00,
+            owner_id: 8,
+            username: 'Lahiru',
+            full_name: 'Lahiru Ravihansa',
+            created_at: '2024-02-20 08:45:00',
+            image: '../IMG/Bambaragala pathana.jpg'
+        },
+        {
+            id: 5,
+            name: 'Jungle Beach',
+            location: 'Jungle Beach, Unawatuna',
+            type: 'Private',
+            status: 'active',
+            base_price: 1500.00,
+            local_price: 1800.00,
+            foreign_price: 1500.00,
+            owner_id: 8,
+            username: 'Lahiru',
+            full_name: 'Lahiru Ravihansa',
+            created_at: '2024-02-25 15:30:00',
+            image: '../IMG/Jungle Beach.jpg'
+        },
+        {
+            id: 6,
+            name: 'Chariot Path',
+            location: 'Chariot Path',
+            type: 'Government',
+            status: 'active',
+            base_price: 2500.00,
+            local_price: 1500.00,
+            foreign_price: 3000.00,
+            owner_id: 29,
+            username: 'wildlife',
+            full_name: 'Wildlife Department 01',
+            created_at: '2024-02-25 15:30:00',
+            image: '../IMG/chariotpath.jpg'
+        },
+        {
+            id: 7,
+            name: 'Danigala',
+            location: 'Danigala',
+            type: 'Government',
+            status: 'active',
+            base_price: 3000.00,
+            local_price: 2000.00,
+            foreign_price: 4000.00,
+            owner_id: 29,
+            username: 'wildlife',
+            full_name: 'Wildlife Department 01',
+            created_at: '2024-02-25 15:30:00',
+            image: '../IMG/danigala.jpg'
+        },
+        {
+            id: 8,
+            name: 'Knuckles Five Peaks (Dawatagala Trail)',
+            location: 'Bambarella',
+            type: 'Government',
+            status: 'active',
+            base_price: 5000.00,
+            local_price: 2500.00,
+            foreign_price: 4000.00,
+            owner_id: 29,
+            username: 'wildlife',
+            full_name: 'Wildlife Department 01',
+            created_at: '2024-02-25 15:30:00',
+            image: '../IMG/Knuckles Five peaks.jpg'
+        },
+        {
+            id: 9,
+            name: 'Horton Plains',
+            location: 'Nuwara Eliya',
+            type: 'Government',
+            status: 'active',
+            base_price: 6500.00,
+            local_price: 500.00,
+            foreign_price: 1000.00,
+            owner_id: 29,
+            username: 'wildlife',
+            full_name: 'Wildlife Department 01',
+            created_at: '2024-01-15 10:30:00',
+            image: '../IMG/hp.jpg'
+        },
+        {
+            id: 10,
+            name: 'Yala National Park',
+            location: 'Hambantota',
+            type: 'Government',
+            status: 'active',
+            base_price: 7500.00,
+            local_price: 600.00,
+            foreign_price: 1200.00,
+            owner_id: 29,
+            username: 'wildlife',
+            full_name: 'Wildlife Department 01',
+            created_at: '2024-01-20 14:15:00',
+            image: '../IMG/yala.jpg'
+        },
+        {
+            id: 11,
+            name: 'Minneriya Safari',
+            location: 'Polonnaruwa',
+            type: 'Government',
+            status: 'active',
+            base_price: 7000.00,
+            local_price: 550.00,
+            foreign_price: 1100.00,
+            owner_id: 29,
+            username: 'wildlife',
+            full_name: 'Wildlife Department 01',
+            created_at: '2024-02-01 09:45:00',
+            image: '../IMG/mnn.jpeg'
+        },
+    ],
+    get totalCampsites() { return this.campsites.length; },
+    get activeCampsites() { return this.campsites.filter(c => c.status === 'active').length; },
+    get pendingCampsites() { return this.campsites.filter(c => c.status === 'pending').length; },
+    get ownerAdded() { return this.campsites.filter(c => c.owner_id !== null).length; }
+}">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-[#4DAF4A] text-white flex flex-col py-8 px-6 shadow-lg">
+            <div class="flex items-center mb-10">
+                <img src="../IMG/lg.png" alt="Camp Ceylon" class="w-12 h-12 rounded-full shadow-lg object-cover mr-3" />
+                <span class="text-2xl font-extrabold bg-gradient-to-r from-white to-yellow-200 bg-clip-text text-transparent">Camp Ceylon</span>
+            </div>
+            <nav class="flex-1">
+                <ul class="space-y-4">
+                    <li><a href="admin.php" class="flex items-center gap-3 text-lg font-semibold hover:text-yellow-200 transition"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li><a href="users.php" class="flex items-center gap-3 text-lg font-semibold hover:text-yellow-200 transition"><i class="fas fa-users"></i> Users</a></li>
+                    <li><a href="bookings.php" class="flex items-center gap-3 text-lg font-semibold hover:text-yellow-200 transition"><i class="fas fa-calendar-check"></i> Bookings</a></li>
+                    <li><a href="campsites.html" class="flex items-center gap-3 text-lg font-semibold text-yellow-200"><i class="fas fa-campground"></i> Campsites</a></li>
+                    <li><a href="permissions.php" class="flex items-center gap-3 text-lg font-semibold hover:text-yellow-200 transition"><i class="fas fa-file-signature"></i> Permissions</a></li>
+                    <li><a href="Mails.php" class="flex items-center gap-3 text-lg font-semibold hover:text-yellow-200 transition"><i class="fas fa-chart-bar"></i>Mails & Notifications</a></li>
+                </ul>
+            </nav>
+            <a href="../logout.php" class="mt-10 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-[#4DAF4A] font-semibold shadow hover:bg-[#4DAF4A] hover:text-white transition-all duration-200"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-8 md:p-12 bg-[#FBFFF1]">
+            <h1 class="text-3xl md:text-4xl font-bold text-[#4DAF4A] mb-8">Campsites Management</h1>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-xl shadow p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                            <i class="fas fa-campground text-2xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Total Campsites</p>
+                            <p class="text-2xl font-bold text-gray-900" x-text="totalCampsites"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-green-100 text-green-600">
+                            <i class="fas fa-check-circle text-2xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Active</p>
+                            <p class="text-2xl font-bold text-gray-900" x-text="activeCampsites"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
+                            <i class="fas fa-clock text-2xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Pending</p>
+                            <p class="text-2xl font-bold text-gray-900" x-text="pendingCampsites"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-orange-100 text-orange-600">
+                            <i class="fas fa-user-plus text-2xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Owner Added</p>
+                            <p class="text-2xl font-bold text-gray-900" x-text="ownerAdded"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="bg-white rounded-xl shadow p-6 mb-8">
+                <h2 class="text-xl font-bold text-[#4DAF4A] mb-4">Filters</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                        <select x-model="filterStatus" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">All Statuses</option>
+                            <option value="active">Active</option>
+                            <option value="pending">Pending</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Type</label>
+                        <select x-model="filterType" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">All Types</option>
+                            <option value="Government">Government</option>
+                            <option value="Private">Private</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Campsites Table -->
+            <div class="bg-white rounded-xl shadow overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-[#F4FFC3]">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-[#333] uppercase tracking-wider">Campsite</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-[#333] uppercase tracking-wider">Owner</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-[#333] uppercase tracking-wider">Type</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-[#333] uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-[#333] uppercase tracking-wider">Prices</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-[#333] uppercase tracking-wider">Created</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <template x-if="campsites.length === 0">
+                                <tr>
+                                    <td class="px-6 py-4 text-center text-sm text-gray-500" colspan="7">No campsites found.</td>
+                                </tr>
+                            </template>
+                            <template x-for="campsite in campsites" :key="campsite.id">
+                                <tr class="hover:bg-gray-50" 
+                                    x-show="
+                                        (filterStatus === '' || campsite.status === filterStatus) &&
+                                        (filterType === '' || campsite.type === filterType)
+                                    ">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-12 w-12">
+                                                <img :src="campsite.image || '../IMG/default-campsite.jpg'" 
+                                                     :alt="campsite.name || 'Campsite'" 
+                                                     class="h-12 w-12 rounded-full object-cover border-2 border-gray-200 shadow-sm"
+                                                     @error="$el.src='../IMG/default-campsite.jpg'">
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900" x-text="campsite.name || 'N/A'"></div>
+                                                <div class="text-sm text-gray-500" x-text="campsite.location || 'N/A'"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <template x-if="!campsite.owner_id">
+                                            <span class="text-sm text-gray-500">System</span>
+                                        </template>
+                                        <template x-if="campsite.owner_id">
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-900" x-text="campsite.full_name || campsite.username || 'N/A'"></div>
+                                                <div class="text-sm text-gray-500" x-text="'@' + (campsite.username || 'N/A')"></div>
+                                            </div>
+                                        </template>
+                                    </td>
+
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                                            :class="campsite.type === 'Government' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'"
+                                            x-text="campsite.type || 'N/A'">
+                                        </span>
+                                    </td>
+
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                                            :class="campsite.status === 'active' ? 'bg-green-100 text-green-800' : 
+                                                   (campsite.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800')"
+                                            x-text="campsite.status ? campsite.status.charAt(0).toUpperCase() + campsite.status.slice(1) : 'N/A'">
+                                        </span>
+                                    </td>
+
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                        <div>Base: Rs. <span x-text="campsite.base_price ? parseFloat(campsite.base_price).toFixed(2) : '0.00'"></span></div>
+                                        <div>Local: Rs. <span x-text="campsite.local_price ? parseFloat(campsite.local_price).toFixed(2) : '0.00'"></span></div>
+                                        <div>Foreign: Rs. <span x-text="campsite.foreign_price ? parseFloat(campsite.foreign_price).toFixed(2) : '0.00'"></span></div>
+                                    </td>
+
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        <span x-text="campsite.created_at ? new Date(campsite.created_at).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : 'N/A'"></span>
+                                    </td>
+
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                        <div class="flex space-x-2">
+                                            <template x-if="campsite.status === 'pending'">
+                                                <a href="permissions.php" class="text-yellow-600 hover:text-yellow-900" title="Review Permissions">
+                                                    <i class="fas fa-file-signature"></i>
+                                                </a>
+                                            </template>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="mt-8 flex justify-center">
+                <a href="permissions.php" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-lg font-medium transition-colors duration-200">
+                    <i class="fas fa-file-signature mr-2"></i>Review Pending Permissions
+                </a>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

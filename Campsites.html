@@ -18,14 +18,62 @@
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-  <script src="JS/Home.js" defer></script>
   <script src="JS/Campsite.js" defer></script>
+  <script src="JS/jwt-auth.js" defer></script>
   <link rel="stylesheet" href="CSS/Home.css">
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
     body {
       font-family: 'Roboto', sans-serif;
+    }
+    
+    /* Map Controls Styling */
+    .campsite-item {
+      transition: all 0.3s ease;
+    }
+    
+    .campsite-item:hover {
+      transform: translateX(4px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    /* Custom Google Maps Info Window Styling */
+    .campsite-popup {
+      font-family: 'Roboto', sans-serif;
+    }
+    
+    /* Map Container */
+    #map {
+      position: relative;
+    }
+    
+    /* Loading Animation */
+    .loading-spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #4DAF4A;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .fixed.top-20.left-4 {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: 100%;
+        margin: 20px;
+        border-radius: 8px;
+      }
     }
   </style>
 </head>
@@ -51,7 +99,7 @@
         </div>
         <!-- Desktop Navigation -->
         <div class="hidden md:flex items-center space-x-8 font-['SriLankan']">
-          <a href="Home.html" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Home</a>
+          <a href="Home.php" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Home</a>
           <a href="#" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Campsites</a>
           <a href="#about" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">About Us</a>
           <a href="#contact" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Contact</a>
@@ -88,17 +136,19 @@
           </div>
         </div>
         <!-- Mobile Menu Button -->
-        <button class="md:hidden text-white p-2 focus:outline-none">
+        <button class="md:hidden text-white p-2 focus:outline-none" onclick="toggleMobileMenu()">
           <i class="fas fa-bars text-2xl"></i>
         </button>
       </div>
+
       <!-- Mobile Menu -->
-      <div class="md:hidden hidden">
+      <div id="mobileMenu" class="md:hidden hidden">
         <div class="pt-4 pb-3 space-y-3">
-          <a href="Home.html" class="block px-4 py-2 hover:bg-secondary hover:text-dark rounded-lg transition-colors duration-200">Home</a>
-          <a href="#" class="block px-4 py-2 hover:bg-secondary hover:text-dark rounded-lg transition-colors duration-200">Campsites</a>
-          <a href="#about" class="block px-4 py-2 hover:bg-secondary hover:text-dark rounded-lg transition-colors duration-200">About Us</a>
-          <a href="#contact" class="block px-4 py-2 hover:bg-secondary hover:text-dark rounded-lg transition-colors duration-200">Contact</a>
+          <a href="Home.php" class="block px-4 py-2 hover:bg-secondary hover:text-dark rounded-lg transition-colors duration-200">Home</a>
+          <a href="Campsites.html" class="block px-4 py-2 hover:bg-secondary hover:text-dark rounded-lg transition-colors duration-200">Campsites</a>
+          <a href="About.html" class="block px-4 py-2 hover:bg-secondary hover:text-dark rounded-lg transition-colors duration-200">About Us</a>
+          <a href="contact/Contact.html" class="block px-4 py-2 hover:bg-secondary hover:text-dark rounded-lg transition-colors duration-200">Contact</a>
+          <a href="Route/route.html" class="block px-4 py-2 hover:bg-secondary hover:text-dark rounded-lg transition-colors duration-200">Track Route</a>
           <!-- Mobile Search -->
           <div class="px-4 py-2">
             <div class="relative">
@@ -124,16 +174,58 @@
     </div>
   </nav>
 
+<!-- Map Controls Panel -->
+<div class="fixed top-20 left-4 z-10 bg-white rounded-lg shadow-lg p-4 w-80">
+  <h3 class="text-lg font-semibold mb-3 text-gray-800">Campsite Map</h3>
+  
+  <!-- Search Bar -->
+  <div class="mb-4">
+    <input type="text" id="searchInput" placeholder="Search campsites..." 
+           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+           oninput="filterCampsites(this.value)">
+  </div>
+  
+  <!-- Filter Options -->
+  <div class="mb-4">
+    <label class="block text-sm font-medium text-gray-700 mb-2">Filter by Type:</label>
+    <select id="typeFilter" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+      <option value="">All Types</option>
+      <option value="Government">Government</option>
+      <option value="Private">Private</option>
+      <option value="Eco">Eco</option>
+    </select>
+  </div>
+  
+  <!-- Campsite List -->
+  <div id="campsiteList" class="max-h-64 overflow-y-auto">
+    <p class="text-gray-500 text-sm">Loading campsites...</p>
+  </div>
+  
+  <!-- Geocoding Status -->
+  <div id="geocodingStatus" class="mt-4 p-3 bg-blue-50 rounded-lg" style="display: none;">
+    <div class="flex items-center space-x-2">
+      <div class="loading-spinner" style="width: 20px; height: 20px;"></div>
+      <span class="text-sm text-blue-700">Auto-geocoding campsites...</span>
+    </div>
+  </div>
+  
+  <!-- Geocoding Controls -->
+  <div class="mt-4">
+    <button id="geocodeAllBtn" class="w-full px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 text-sm">
+      <i class="fas fa-map-marker-alt mr-2"></i>
+      Auto-Geocode All Campsites
+    </button>
+  </div>
+</div>
+
 <!-- Full-screen Map Container -->
 <div id="map" class="h-screen w-full z-0"></div>
 
-<!-- Leaflet CSS & JS -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- Google Maps API -->
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDxbmtOCSNiJVaKlcdoy6SqzQXFF78pNbM&libraries=places,geometry"></script>
 
-  
-  <!-- Footer -->
-  <footer class="bg-primary text-white relative">
+<!-- Footer -->
+<footer class="bg-primary text-white relative">
     <!-- Footer Content -->
     <div class="max-w-7xl mx-auto px-4 pt-8 pb-12">
       <!-- Main Footer Grid -->
@@ -152,10 +244,10 @@
         <div class="space-y-4">
           <h3 class="text-xl font-bold text-white">Quick Links</h3>
           <ul class="grid grid-cols-2 gap-2">
-            <li><a href="Home.html" class="text-gray-200 hover:text-secondary transition-colors duration-200">Home</a></li>
+            <li><a href="Home.php" class="text-gray-200 hover:text-secondary transition-colors duration-200">Home</a></li>
             <li><a href="About.html" class="text-gray-200 hover:text-secondary transition-colors duration-200">About Us</a></li>
             <li><a href="Campsites.html" class="text-gray-200 hover:text-secondary transition-colors duration-200">Campsites</a></li>
-            <li><a href="Contact.html" class="text-gray-200 hover:text-secondary transition-colors duration-200">Contact</a></li>
+            <li><a href="contact/Contact.html" class="text-gray-200 hover:text-secondary transition-colors duration-200">Contact</a></li>
             <li><a href="#" class="text-gray-200 hover:text-secondary transition-colors duration-200">Privacy Policy</a></li>
             <li><a href="#" class="text-gray-200 hover:text-secondary transition-colors duration-200">Terms of Service</a></li>
           </ul>

@@ -45,7 +45,7 @@
 
         <!-- Desktop Navigation -->
         <div class="hidden md:flex items-center space-x-8 font-['SriLankan']">
-          <a href="../Home.html" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Home</a>
+          <a href="../Home.php" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Home</a>
           <!-- Campsites Dropdown -->
           <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
             <button @click="open = !open" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 group-hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300 flex items-center gap-1">
@@ -232,6 +232,26 @@
         </div>
       </div>
 
+      <!-- Guides Selection -->
+      <div id="guidesSection" class="mt-6" style="display: none;">
+        <h3 class="text-xl font-semibold mb-2">Select Guide (Optional)</h3>
+        <p class="text-sm text-gray-600 mb-4">This campsite has professional guides available. You can select a guide to enhance your camping experience.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium">Available Guides</label>
+            <select name="selected_guide" id="guidesDropdown" class="border rounded-md p-2 w-full">
+              <option value="">No guide required</option>
+            </select>
+          </div>
+          <div id="guideInfo" class="hidden">
+            <label class="block text-sm font-medium">Guide Contact</label>
+            <div class="border rounded-md p-2 bg-gray-50">
+              <p class="text-sm text-gray-700" id="guideContactInfo">Select a guide to see contact information</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="mt-6">
         <label class="block font-medium">Select Dates *</label>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -257,8 +277,7 @@
       </div>
 
       <div class="flex justify-between mt-8">
-        <a href="../Campsites.html" class="bg-gray-400 hover:bg-gray-500 text-white py-2 px-4 rounded">Back</a>
-        <button type="button" class="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded" onclick="testCampsiteData()">Test Data</button>
+        <a href="../Reserve.html" class="bg-gray-400 hover:bg-gray-500 text-white py-2 px-4 rounded">Back</a>
         <button type="submit" class="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded" onclick="return handleSubmit(event)">Next</button>
       </div>
     </form>
@@ -298,7 +317,7 @@
         <div class="space-y-4">
           <h3 class="text-xl font-bold text-white">Quick Links</h3>
           <ul class="grid grid-cols-2 gap-2">
-            <li><a href="../Home.html" class="text-gray-200 hover:text-secondary transition-colors duration-200">Home</a></li>
+            <li><a href="../Home.php" class="text-gray-200 hover:text-secondary transition-colors duration-200">Home</a></li>
             <li><a href="../About.html" class="text-gray-200 hover:text-secondary transition-colors duration-200">About Us</a></li>
             <li><a href="../Campsites.html" class="text-gray-200 hover:text-secondary transition-colors duration-200">Campsites</a></li>
             <li><a href="../Contact.html" class="text-gray-200 hover:text-secondary transition-colors duration-200">Contact</a></li>
@@ -441,17 +460,24 @@
               document.getElementById('local_price').value = campsite.local_price;
               document.getElementById('foreign_price').value = campsite.foreign_price;
               
-              // Update debug display
-              document.getElementById('debug_campsite_id').textContent = campsite.id;
-              document.getElementById('debug_campsite_name').textContent = campsite.name;
-              document.getElementById('debug_base_price').textContent = campsite.base_price;
-              document.getElementById('debug_local_price').textContent = campsite.local_price;
-              document.getElementById('debug_foreign_price').textContent = campsite.foreign_price;
+              // Debug display (only if elements exist)
+              const debugCampsiteId = document.getElementById('debug_campsite_id');
+              const debugCampsiteName = document.getElementById('debug_campsite_name');
+              const debugBasePrice = document.getElementById('debug_base_price');
+              const debugLocalPrice = document.getElementById('debug_local_price');
+              const debugForeignPrice = document.getElementById('debug_foreign_price');
+              
+              if (debugCampsiteId) debugCampsiteId.textContent = campsite.id;
+              if (debugCampsiteName) debugCampsiteName.textContent = campsite.name;
+              if (debugBasePrice) debugBasePrice.textContent = campsite.base_price;
+              if (debugLocalPrice) debugLocalPrice.textContent = campsite.local_price;
+              if (debugForeignPrice) debugForeignPrice.textContent = campsite.foreign_price;
               
               // Update price display
               // updateTotalPrice(); // This function will be defined below
               
               // Update campsite-specific information
+              console.log('🔄 Calling updateCampsiteInfo with campsite:', campsite);
               updateCampsiteInfo(campsite);
               
               // Show status warning if campsite is pending
@@ -481,7 +507,8 @@
               console.log('Campsite loaded successfully:', campsite);
             } else {
               console.error('Campsite not found with ID:', campsiteId);
-              document.getElementById('debug_campsite_id').textContent = 'NOT FOUND';
+              const debugCampsiteId = document.getElementById('debug_campsite_id');
+              if (debugCampsiteId) debugCampsiteId.textContent = 'NOT FOUND';
               
               // Show error message to user
               const errorDiv = document.createElement('div');
@@ -569,7 +596,7 @@
         selectedCampsiteId = siteId;
       } else {
         console.error('No site_id provided in URL');
-        // Show error message to user
+        // Show error message to user with better options
         const errorDiv = document.createElement('div');
         errorDiv.className = 'bg-red-50 border border-red-200 rounded-lg p-4 mb-6';
         errorDiv.innerHTML = `
@@ -577,7 +604,15 @@
             <i class="fas fa-exclamation-circle text-red-600 mt-1"></i>
             <div>
               <h3 class="text-sm font-medium text-red-800">Missing Campsite ID</h3>
-              <p class="text-sm text-red-700 mt-1">No campsite ID provided in the URL. Please go back and select a campsite.</p>
+              <p class="text-sm text-red-700 mt-1">No campsite ID provided in the URL. Please select a campsite to continue.</p>
+              <div class="mt-3 space-x-2">
+                <a href="../Campsites.html" class="inline-block bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded text-sm font-medium transition-colors duration-300">
+                  <i class="fas fa-map-marker-alt mr-1"></i>Select Campsite
+                </a>
+                <a href="../Reserve.html" class="inline-block bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded text-sm font-medium transition-colors duration-300">
+                  <i class="fas fa-list mr-1"></i>View All Campsites
+                </a>
+              </div>
             </div>
           </div>
         `;
@@ -586,6 +621,13 @@
         const formHeader = document.querySelector('h2');
         if (formHeader) {
           formHeader.parentNode.insertBefore(errorDiv, formHeader.nextSibling);
+        }
+        
+        // Disable the form
+        const form = document.getElementById('bookingForm');
+        if (form) {
+          form.style.opacity = '0.5';
+          form.style.pointerEvents = 'none';
         }
       }
 
@@ -671,6 +713,16 @@
       
       // Function to update campsite-specific information
       function updateCampsiteInfo(campsite) {
+        console.log('🔄 updateCampsiteInfo called with campsite:', campsite);
+        console.log('📊 Campsite data:', {
+          id: campsite.id,
+          name: campsite.name,
+          emergency_contact: campsite.emergency_contact,
+          checklist: campsite.checklist,
+          rules: campsite.rules,
+          permission_needed: campsite.permission_needed
+        });
+        
         // Update permission notice if needed
         const permissionNotice = document.querySelector('.bg-yellow-100');
         if (permissionNotice && campsite.permission_needed) {
@@ -681,6 +733,186 @@
           `;
         } else if (permissionNotice) {
           permissionNotice.style.display = 'none';
+        }
+        
+        // Update "Before You Go" section with campsite-specific data
+        console.log('🔄 Calling updateBeforeYouGoSection...');
+        updateBeforeYouGoSection(campsite);
+        
+        // Update guides section
+        console.log('🔄 Calling updateGuidesSection...');
+        updateGuidesSection(campsite);
+      }
+      
+      // Function to update the "Before You Go" section with campsite-specific data
+      function updateBeforeYouGoSection(campsite) {
+        console.log('🔄 updateBeforeYouGoSection called with campsite:', campsite);
+        
+        // Try multiple selectors to find the "Before You Go" section
+        let beforeYouGoSection = document.querySelector('.max-w-4xl.mx-auto.mt-10.p-6.bg-white.shadow-md.rounded-lg');
+        
+        if (!beforeYouGoSection) {
+          // Try alternative selector
+          beforeYouGoSection = document.querySelector('h3:contains("Before You Go")')?.parentElement;
+        }
+        
+        if (!beforeYouGoSection) {
+          // Try finding by text content
+          const headings = document.querySelectorAll('h3');
+          for (let heading of headings) {
+            if (heading.textContent.includes('Before You Go')) {
+              beforeYouGoSection = heading.parentElement;
+              break;
+            }
+          }
+        }
+        
+        console.log('📍 Found Before You Go section:', beforeYouGoSection);
+        
+        if (!beforeYouGoSection) {
+          console.error('❌ Could not find "Before You Go" section');
+          return;
+        }
+        
+        // Get the ul element inside the section
+        const ulElement = beforeYouGoSection.querySelector('ul');
+        console.log('📍 Found ul element:', ulElement);
+        
+        if (!ulElement) {
+          console.error('❌ Could not find ul element inside Before You Go section');
+          return;
+        }
+        
+        console.log('🧹 Clearing existing content...');
+        // Clear existing content
+        ulElement.innerHTML = '';
+        
+        console.log('📝 Adding emergency contact...');
+        // Add emergency contact if available
+        if (campsite.emergency_contact && campsite.emergency_contact.trim() !== '') {
+          const emergencyLi = document.createElement('li');
+          emergencyLi.innerHTML = `<strong>Emergency Contact:</strong> ${campsite.emergency_contact}`;
+          ulElement.appendChild(emergencyLi);
+          console.log('✅ Added emergency contact:', campsite.emergency_contact);
+        } else {
+          // Default emergency contact if not specified
+          const emergencyLi = document.createElement('li');
+          emergencyLi.innerHTML = `<strong>Emergency Contact:</strong> Wildlife Office - 011 1234567 | Local Police - 011 7654321`;
+          ulElement.appendChild(emergencyLi);
+          console.log('✅ Added default emergency contact');
+        }
+        
+        console.log('📝 Adding checklist...');
+        // Add checklist if available
+        if (campsite.checklist && campsite.checklist.trim() !== '') {
+          const checklistLi = document.createElement('li');
+          checklistLi.innerHTML = `<strong>Checklist:</strong> ${campsite.checklist}`;
+          ulElement.appendChild(checklistLi);
+          console.log('✅ Added checklist:', campsite.checklist);
+        } else {
+          // Default checklist if not specified
+          const checklistLi = document.createElement('li');
+          checklistLi.innerHTML = `<strong>Checklist:</strong> Tent, Sleeping Bag, Water, First Aid Kit, Hiking Shoes, Flashlight`;
+          ulElement.appendChild(checklistLi);
+          console.log('✅ Added default checklist');
+        }
+        
+        console.log('📝 Adding rules...');
+        // Add rules if available
+        if (campsite.rules && campsite.rules.trim() !== '') {
+          const rulesLi = document.createElement('li');
+          rulesLi.innerHTML = `<strong>Rules:</strong> ${campsite.rules}`;
+          ulElement.appendChild(rulesLi);
+          console.log('✅ Added rules:', campsite.rules);
+        } else {
+          // Default rules if not specified
+          const rulesLi = document.createElement('li');
+          rulesLi.innerHTML = `<strong>Rules:</strong> No littering, Fires only in permitted areas, Respect wildlife`;
+          ulElement.appendChild(rulesLi);
+          console.log('✅ Added default rules');
+        }
+        
+        console.log('📝 Adding guide requirement...');
+        // Add guide requirement notice
+        const guideLi = document.createElement('li');
+        guideLi.innerHTML = `<strong>Guide Requirement:</strong> Some campsites require trained guides. Please check before arrival.`;
+        ulElement.appendChild(guideLi);
+        
+        console.log('📝 Adding weather alert...');
+        // Add weather alert
+        const weatherLi = document.createElement('li');
+        weatherLi.innerHTML = `<strong>Weather Alert:</strong> Always check weather forecasts and travel warnings for the campsite region.`;
+        ulElement.appendChild(weatherLi);
+        
+        console.log('✅ Successfully updated "Before You Go" section for campsite:', campsite.name);
+        console.log('📊 Final data:', {
+          emergency_contact: campsite.emergency_contact,
+          checklist: campsite.checklist,
+          rules: campsite.rules
+        });
+        
+        // Add a visual indicator that content was updated
+        const heading = beforeYouGoSection.querySelector('h3');
+        if (heading) {
+          heading.innerHTML = `Before You Go - ${campsite.name}`;
+          heading.style.color = '#059669'; // Green color to indicate it's updated
+        }
+      }
+      
+      // Function to update the guides section with campsite-specific guides
+      function updateGuidesSection(campsite) {
+        console.log('🔄 updateGuidesSection called with campsite:', campsite);
+        console.log('📊 Guides data:', campsite.guides);
+        console.log('📊 Has guides:', campsite.has_guides);
+        
+        const guidesSection = document.getElementById('guidesSection');
+        const guidesDropdown = document.getElementById('guidesDropdown');
+        const guideInfo = document.getElementById('guideInfo');
+        const guideContactInfo = document.getElementById('guideContactInfo');
+        
+        if (!guidesSection || !guidesDropdown) {
+          console.error('❌ Could not find guides section elements');
+          return;
+        }
+        
+        // Clear existing options
+        guidesDropdown.innerHTML = '<option value="">No guide required</option>';
+        
+        // Check if campsite has guides
+        if (campsite.has_guides && campsite.guides && campsite.guides.length > 0) {
+          console.log('✅ Campsite has guides, showing section');
+          
+          // Show the guides section
+          guidesSection.style.display = 'block';
+          
+          // Add guide options to dropdown
+          campsite.guides.forEach((guide, index) => {
+            const option = document.createElement('option');
+            option.value = `${guide.name}|${guide.phone}`;
+            option.textContent = `${guide.name} (${guide.phone})`;
+            guidesDropdown.appendChild(option);
+            console.log(`✅ Added guide option: ${guide.name} - ${guide.phone}`);
+          });
+          
+          // Add event listener for guide selection
+          guidesDropdown.addEventListener('change', function() {
+            const selectedValue = this.value;
+            if (selectedValue) {
+              const [guideName, guidePhone] = selectedValue.split('|');
+              guideContactInfo.textContent = `Guide: ${guideName}\nPhone: ${guidePhone}`;
+              guideInfo.classList.remove('hidden');
+              console.log(`✅ Selected guide: ${guideName} - ${guidePhone}`);
+            } else {
+              guideInfo.classList.add('hidden');
+              guideContactInfo.textContent = 'Select a guide to see contact information';
+              console.log('✅ No guide selected');
+            }
+          });
+          
+        } else {
+          console.log('❌ Campsite has no guides, hiding section');
+          // Hide the guides section
+          guidesSection.style.display = 'none';
         }
       }
       
@@ -722,8 +954,9 @@
         console.log('Campsite ID from form:', campsiteId);
         console.log('All form data:', Object.fromEntries(formData));
         
-        if (!campsiteId) {
-          alert('Please select a campsite first');
+        if (!campsiteId || campsiteId === '') {
+          alert('Please select a campsite first. Campsite ID is missing or empty.');
+          console.error('Campsite ID validation failed:', campsiteId);
           return false;
         }
         
@@ -739,7 +972,8 @@
           check_in: formData.get('check_in'),
           check_out: formData.get('check_out'),
           local_adults: formData.get('local_adults'),
-          foreign_adults: formData.get('foreign_adults')
+          foreign_adults: formData.get('foreign_adults'),
+          selected_guide: formData.get('selected_guide') || null
         };
         
         console.log('Submitting booking data:', bookingData);
@@ -787,8 +1021,9 @@
         
         // Validate campsite_id
         const campsiteId = formData.get('campsite_id');
-        if (!campsiteId) {
-          alert('Please select a campsite first');
+        if (!campsiteId || campsiteId === '') {
+          alert('Please select a campsite first. Campsite ID is missing or empty.');
+          console.error('Campsite ID validation failed:', campsiteId);
           return false;
         }
         
@@ -804,7 +1039,8 @@
           check_in: formData.get('check_in'),
           check_out: formData.get('check_out'),
           local_adults: formData.get('local_adults'),
-          foreign_adults: formData.get('foreign_adults')
+          foreign_adults: formData.get('foreign_adults'),
+          selected_guide: formData.get('selected_guide') || null
         };
         
         console.log('Submitting booking data via button handler:', bookingData);
@@ -829,43 +1065,37 @@
       return false;
     }
     
-    // Test function to check campsite data
-    function testCampsiteData() {
-      console.log('Testing campsite data...');
-      console.log('Current site_id:', siteId);
+    // Manual test function for Before You Go section
+    function testBeforeYouGoSection() {
+      console.log('🧪 Testing Before You Go section manually...');
       
-      // Test the get_campsites.php endpoint
-      fetch('../get_campsites.php')
-        .then(response => response.json())
-        .then(data => {
-          console.log('Raw response from get_campsites.php:', data);
-          
-          if (data.success) {
-            console.log('Total campsites:', data.campsites.length);
-            console.log('All campsites:', data.campsites);
-            
-            if (siteId) {
-              const found = data.campsites.find(c => c.id == siteId);
-              console.log('Looking for campsite ID:', siteId);
-              console.log('Found campsite:', found);
-              
-              if (found) {
-                alert(`Campsite found!\nID: ${found.id}\nName: ${found.name}\nStatus: ${found.status}\nOwner ID: ${found.owner_id || 'System'}`);
-              } else {
-                alert(`Campsite not found!\nLooking for ID: ${siteId}\nAvailable IDs: ${data.campsites.map(c => c.id).join(', ')}`);
-              }
-            } else {
-              alert(`No site_id in URL\nTotal campsites: ${data.campsites.length}\nAvailable IDs: ${data.campsites.map(c => c.id).join(', ')}`);
-            }
-          } else {
-            alert('Failed to load campsites: ' + (data.error || 'Unknown error'));
-          }
-        })
-        .catch(error => {
-          console.error('Error testing campsite data:', error);
-          alert('Error testing campsite data: ' + error.message);
-        });
+      // Test with sample campsite data
+      const testCampsite = {
+        id: 14,
+        name: 'Hulangala',
+        emergency_contact: '0719950940',
+        checklist: 'No',
+        rules: 'No',
+        permission_needed: 1,
+        guides: [
+          { name: 'John Guide', phone: '0712345678' },
+          { name: 'Sarah Guide', phone: '0718765432' }
+        ],
+        has_guides: true
+      };
+      
+      console.log('📊 Test campsite data:', testCampsite);
+      
+      // Call the function directly
+      updateBeforeYouGoSection(testCampsite);
+      updateGuidesSection(testCampsite);
+      
+      console.log('✅ Manual test completed. Check the "Before You Go" section and guides dropdown.');
     }
+    
+    // Make test function globally available
+    window.testBeforeYouGoSection = testBeforeYouGoSection;
+    
   </script>
   
 

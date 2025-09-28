@@ -9,12 +9,15 @@
   <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
   <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
   <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
   <script src="JS/Home.js" defer></script>
+  <script src="JS/jwt-auth.js" defer></script>
   <link rel="stylesheet" href="CSS/Home.css">
   
 </head>
@@ -42,7 +45,7 @@
 
         <!-- Desktop Navigation -->
         <div class="hidden md:flex items-center space-x-8 font-['SriLankan']">
-          <a href="Home.html" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Home</a>
+          <a href="Home.php" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Home</a>
           <!-- Campsites Dropdown -->
           <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
             <button @click="open = !open" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 group-hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300 flex items-center gap-1">
@@ -55,8 +58,8 @@
             </div>
           </div>
           <a href="About.html" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">About Us</a>
-          <a href="Contact.html" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Contact</a>
-          <a href="route.html" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Track Route</a>
+          <a href="contact/Contact.html" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Contact</a>
+          <a href="route/route.html" class="hover:text-[#F4FFC3] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 hover:after:w-full after:bg-[#F4FFC3] after:transition-all after:duration-300">Track Route</a>
         </div>
 
         <!-- Right Section -->
@@ -65,7 +68,7 @@
           <div class="relative w-10 h-10 bg-gray-100 rounded-full overflow-hidden transition-all duration-300 hover:w-64 focus-within:w-64 hidden md:block">
             <input 
               type="search" 
-              placeholder="Search..." 
+              placeholder="Search campsites..." 
               class="absolute inset-0 w-full h-full pl-12 pr-4 bg-transparent focus:outline-none text-gray-800"
             >
             <div class="absolute top-0 left-0 w-10 h-10 flex items-center justify-center">
@@ -105,12 +108,12 @@
       </div>
 
       <!-- Mobile Menu -->
-      <div class="md:hidden hidden">
+      <div class="md:hidden">
         <div class="pt-4 pb-3 space-y-3">
-          <a href="#" class="block px-4 py-2 hover:bg-secondary hover:text-dark rounded-lg transition-colors duration-200">Home</a>
+          <a href="Home.php" class="block px-4 py-2 hover:bg-secondary hover:text-dark rounded-lg transition-colors duration-200">Home</a>
           <a href="Campsites.html" class="block px-4 py-2 hover:bg-secondary hover:text-dark rounded-lg transition-colors duration-200">Campsites</a>
           <a href="About.html" class="block px-4 py-2 hover:bg-secondary hover:text-dark rounded-lg transition-colors duration-200">About Us</a>
-          <a href="#contact" class="block px-4 py-2 hover:bg-secondary hover:text-dark rounded-lg transition-colors duration-200">Contact</a>
+          <a href="contact/Contact.html" class="block px-4 py-2 hover:bg-secondary hover:text-dark rounded-lg transition-colors duration-200">Contact</a>
           
           <!-- Mobile Search -->
           <div class="px-4 py-2">
@@ -159,7 +162,7 @@
     <div class="max-w-7xl mx-auto">
       <h2 class="text-4xl font-bold text-center mb-12 text-gray-800 font-['SriLankan']" data-aos="fade-up">Popular Campsites</h2>
       <div class="flex justify-end mb-4">
-        <a href="Campsites.html" class="inline-flex items-center gap-2 text-primary font-semibold hover:underline hover:text-dark transition-colors duration-200 text-lg group">
+        <a href="Reserve.html" class="inline-flex items-center gap-2 text-primary font-semibold hover:underline hover:text-dark transition-colors duration-200 text-lg group">
           View all campsites
           <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform duration-200"></i>
         </a>
@@ -167,8 +170,8 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
         
         <!-- Horton Plains Card -->
-        <div class="group bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden" data-aos="fade-up" x-data="{ showWeather: false }">
-          <div class="relative h-64 overflow-hidden">
+        <div class="group bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full" data-aos="fade-up" x-data="{ showWeather: false }">
+          <div class="relative h-64 overflow-hidden flex-shrink-0">
             <img src="IMG/hp.jpg" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt="Horton Plains" />
             <!-- Cloud Icon Button -->
             <button @click="showWeather = !showWeather; if(showWeather) fetchWeather($event)" data-city="Nuwara Eliya" class="cloud-btn absolute top-3 right-3 bg-white/80 hover:bg-white text-blue-400 hover:text-blue-600 rounded-full p-2 shadow transition-all duration-200 focus:outline-none">
@@ -204,9 +207,9 @@
               </div>
             </div>
           </div>
-          <div class="p-6">
+          <div class="p-6 flex-grow flex flex-col">
             <h3 class="text-2xl font-bold mb-3 text-gray-800 font-['SriLankan']">Horton Plains</h3>
-            <p class="text-gray-600 mb-4">Breathtaking views and lush trails in the highlands.</p>
+            <p class="text-gray-600 mb-4 flex-grow">Breathtaking views and lush trails in the highlands.</p>
             <div class="flex items-center mb-4">
               <div class="flex text-yellow-400">
                 <i class="fas fa-star"></i>
@@ -217,15 +220,17 @@
               </div>
               <span class="text-sm text-gray-500 ml-2">(5/5)</span>
             </div>
-            <button onclick="handleBookingClick(event, 'Booking.html')" class="relative w-[180px] h-[50px] rounded-md bg-primary hover:bg-dark text-white font-semibold text-xl flex items-center overflow-hidden group/btn transition-all duration-500">
-              <span class="absolute h-10 w-[70px] flex justify-center items-center transition-all duration-500 group-hover/btn:w-[175px]">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0 1 12 21 8.25 8.25 0 0 1 6.038 7.047 8.287 8.287 0 0 0 9 9.601a8.983 8.983 0 0 1 3.361-6.867 8.21 8.21 0 0 0 3 2.48Z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 18a3.75 3.75 0 0 0 .495-7.468 5.99 5.99 0 0 0-1.925 3.547 5.975 5.975 0 0 1-2.133-1.001A3.75 3.75 0 0 0 12 18Z" />
-                </svg>
-              </span>
-              <span class="translate-x-[55px] transition-all duration-500 group-hover/btn:opacity-0">Book Now</span>
-            </button>
+            <div class="mt-auto">
+              <button onclick="handleBookingClick(event, './Booking/Booking.html')" class="relative w-[180px] h-[50px] rounded-md bg-primary hover:bg-dark text-white font-semibold text-xl flex items-center overflow-hidden group/btn transition-all duration-500">
+                <span class="absolute h-10 w-[70px] flex justify-center items-center transition-all duration-500 group-hover/btn:w-[175px]">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0 1 12 21 8.25 8.25 0 0 1 6.038 7.047 8.287 8.287 0 0 0 9 9.601a8.983 8.983 0 0 1 3.361-6.867 8.21 8.21 0 0 0 3 2.48Z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18a3.75 3.75 0 0 0 .495-7.468 5.99 5.99 0 0 0-1.925 3.547 5.975 5.975 0 0 1-2.133-1.001A3.75 3.75 0 0 0 12 18Z" />
+                  </svg>
+                </span>
+                <span class="translate-x-[55px] transition-all duration-500 group-hover/btn:opacity-0">Book Now</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -280,7 +285,7 @@
               </div>
               <span class="text-sm text-gray-500 ml-2">(4.5/5)</span>
             </div>
-            <button onclick="handleBookingClick(event, 'Booking.html')" class="relative w-[180px] h-[50px] rounded-md bg-primary hover:bg-dark text-white font-semibold text-xl flex items-center overflow-hidden group/btn transition-all duration-500">
+            <button onclick="handleBookingClick(event, './Booking/Booking.html')" class="relative w-[180px] h-[50px] rounded-md bg-primary hover:bg-dark text-white font-semibold text-xl flex items-center overflow-hidden group/btn transition-all duration-500">
               <span class="absolute h-10 w-[70px] flex justify-center items-center transition-all duration-500 group-hover/btn:w-[175px]">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0 1 12 21 8.25 8.25 0 0 1 6.038 7.047 8.287 8.287 0 0 0 9 9.601a8.983 8.983 0 0 1 3.361-6.867 8.21 8.21 0 0 0 3 2.48Z" />
@@ -343,7 +348,7 @@
               </div>
               <span class="text-sm text-gray-500 ml-2">(5/5)</span>
             </div>
-            <button onclick="handleBookingClick(event, 'Booking.html')" class="relative w-[180px] h-[50px] rounded-md bg-primary hover:bg-dark text-white font-semibold text-xl flex items-center overflow-hidden group/btn transition-all duration-500">
+            <button onclick="handleBookingClick(event, './Booking/Booking.html')" class="relative w-[180px] h-[50px] rounded-md bg-primary hover:bg-dark text-white font-semibold text-xl flex items-center overflow-hidden group/btn transition-all duration-500">
               <span class="absolute h-10 w-[70px] flex justify-center items-center transition-all duration-500 group-hover/btn:w-[175px]">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0 1 12 21 8.25 8.25 0 0 1 6.038 7.047 8.287 8.287 0 0 0 9 9.601a8.983 8.983 0 0 1 3.361-6.867 8.21 8.21 0 0 0 3 2.48Z" />
@@ -464,7 +469,7 @@
             </div>
             <div class="relative ml-0 md:ml-12 mt-8 md:mt-0 z-10">
               <div class="absolute -top-4 -left-4 w-28 h-28 bg-green-200 rounded-lg -z-10"></div>
-              <img src="IMG/DP.png" alt="Josh D." class="w-24 h-24 rounded-lg object-cover border-4 border-white shadow-lg relative z-10" />
+              <img src="IMG/DP.jpg" alt="Josh D." class="w-24 h-24 rounded-lg object-cover border-4 border-white shadow-lg relative z-10" />
               <svg class="absolute -bottom-4 -right-4 w-16 h-16" fill="none" viewBox="0 0 64 64">
                 <rect x="8" y="8" width="48" height="48" stroke="#4DAF4A" stroke-width="2" />
                 <line x1="0" y1="64" x2="64" y2="0" stroke="#A8D8B9" stroke-width="2"/>
@@ -493,7 +498,7 @@
             </div>
             <div class="relative ml-0 md:ml-12 mt-8 md:mt-0 z-10">
               <div class="absolute -top-4 -left-4 w-28 h-28 bg-green-200 rounded-lg -z-10"></div>
-              <img src="IMG/SAILOR.png" alt="Sailor" class="w-24 h-24 rounded-lg object-cover border-4 border-white shadow-lg relative z-10" />
+              <img src="IMG/SAILOR.jpg" alt="Sailor" class="w-24 h-24 rounded-lg object-cover border-4 border-white shadow-lg relative z-10" />
               <svg class="absolute -bottom-4 -right-4 w-16 h-16" fill="none" viewBox="0 0 64 64">
                 <rect x="8" y="8" width="48" height="48" stroke="#4DAF4A" stroke-width="2" />
                 <line x1="0" y1="64" x2="64" y2="0" stroke="#A8D8B9" stroke-width="2"/>
@@ -522,7 +527,7 @@
             </div>
             <div class="relative ml-0 md:ml-12 mt-8 md:mt-0 z-10">
               <div class="absolute -top-4 -left-4 w-28 h-28 bg-green-200 rounded-lg -z-10"></div>
-              <img src="IMG/HIMAL.png" alt="Nimal F." class="w-24 h-24 rounded-lg object-cover border-4 border-white shadow-lg relative z-10" />
+              <img src="IMG/HIMAL.jpg" alt="Nimal F." class="w-24 h-24 rounded-lg object-cover border-4 border-white shadow-lg relative z-10" />
               <svg class="absolute -bottom-4 -right-4 w-16 h-16" fill="none" viewBox="0 0 64 64">
                 <rect x="8" y="8" width="48" height="48" stroke="#4DAF4A" stroke-width="2" />
                 <line x1="0" y1="64" x2="64" y2="0" stroke="#A8D8B9" stroke-width="2"/>
@@ -594,7 +599,7 @@
               <svg class="w-6 h-6 text-green-500" fill="currentColor" viewBox="0 0 512 512">
                 <path d="M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4L236.8 313.6c11.4 8.5 27 8.5 38.4 0L492.8 150.4c12.1-9.1 19.2-23.3 19.2-38.4c0-26.5-21.5-48-48-48H48zM0 176V384c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V176L294.4 339.2c-22.8 17.1-54 17.1-76.8 0L0 176z"/>
               </svg>
-              Email: info@campceylon.lk
+              Email:info.campceylon@gmail.com
             </li>
           </ul>
         </div>
@@ -672,7 +677,7 @@
         <div class="space-y-4">
           <h3 class="text-xl font-bold text-white">Quick Links</h3>
           <ul class="grid grid-cols-2 gap-2">
-            <li><a href="Home.html" class="text-gray-200 hover:text-secondary transition-colors duration-200">Home</a></li>
+            <li><a href="Home.php" class="text-gray-200 hover:text-secondary transition-colors duration-200">Home</a></li>
             <li><a href="About.html" class="text-gray-200 hover:text-secondary transition-colors duration-200">About Us</a></li>
             <li><a href="Campsites.html" class="text-gray-200 hover:text-secondary transition-colors duration-200">Campsites</a></li>
             <li><a href="Contact.html" class="text-gray-200 hover:text-secondary transition-colors duration-200">Contact</a></li>
@@ -754,52 +759,6 @@ class="fixed bottom-6 right-6 bg-primary text-white p-4 rounded-full shadow-lg h
     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
   </svg>
 </button>
-
-
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      // Initialize AOS
-      AOS.init();
-
-      // Initialize Swiper
-      const testimonialSwiper = new Swiper('.testimonialSwiper', {
-        // Optional parameters
-        slidesPerView: 1,
-        spaceBetween: 30,
-        loop: true,
-        autoplay: {
-          delay: 3000,
-          disableOnInteraction: false,
-        },
-        // Responsive breakpoints
-        breakpoints: {
-          640: {
-            slidesPerView: 1,
-          },
-          768: {
-            slidesPerView: 2,
-          },
-        },
-        // Navigation arrows
-        navigation: {
-          nextEl: '.swiper-button-next',
-          prevEl: '.swiper-button-prev',
-        },
-        // Pagination
-        pagination: {
-          el: '.swiper-pagination',
-          clickable: true,
-        },
-        // Effect
-        effect: 'slide',
-        speed: 800,
-      });
-    });
-  </script>
-
   <!-- Place just before </body> -->
   <div @keydown.escape.window="loginModal = false; signupModal = false">
     <!-- Login Modal -->
@@ -851,89 +810,6 @@ class="fixed bottom-6 right-6 bg-primary text-white p-4 rounded-full shadow-lg h
     </div>
   </div>
 
-  <script>
-    // Signup & Login AJAX logic
-    document.addEventListener('DOMContentLoaded', function() {
-      // Signup
-      const signupForm = document.getElementById('signup-form');
-      if (signupForm) {
-        signupForm.addEventListener('submit', async function(e) {
-          e.preventDefault();
-          const formData = new FormData(signupForm);
-          const messageDiv = document.getElementById('signup-message');
-          messageDiv.textContent = '';
-          messageDiv.className = 'mb-2 text-center text-sm font-semibold';
-          try {
-            const res = await fetch('signup.php', {
-              method: 'POST',
-              body: formData,
-              headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            });
-            const data = await res.json();
-            if (data.success) {
-              messageDiv.textContent = 'Registration successful! Redirecting to login...';
-              messageDiv.classList.add('text-green-600');
-              setTimeout(() => {
-                // Switch to login modal
-                document.body.__x.$data.loginModal = true;
-                document.body.__x.$data.signupModal = false;
-                // Optionally clear form
-                signupForm.reset();
-              }, 2000);
-            } else {
-              messageDiv.textContent = data.error || 'Registration failed.';
-              messageDiv.classList.add('text-red-600');
-            }
-          } catch (err) {
-            messageDiv.textContent = 'An error occurred. Please try again.';
-            messageDiv.classList.add('text-red-600');
-          }
-        });
-      }
-      // Login
-      const loginForm = document.getElementById('login-form');
-      if (loginForm) {
-        loginForm.addEventListener('submit', async function(e) {
-          e.preventDefault();
-          const formData = new FormData(loginForm);
-          const messageDiv = document.getElementById('login-message');
-          messageDiv.textContent = '';
-          messageDiv.className = 'mb-2 text-center text-sm font-semibold';
-          try {
-            const res = await fetch('login.php', {
-              method: 'POST',
-              body: formData,
-              headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            });
-            const data = await res.json();
-            if (data.success) {
-              messageDiv.textContent = 'Login successful! Redirecting...';
-              messageDiv.classList.add('text-green-600');
-              setTimeout(() => {
-                if (data.is_admin) {
-                  window.location.href = 'Admin/admin.php';
-                } else if (data.is_owner) {
-                  window.location.href = 'Owner/campsiteowner.php';
-                } else if (window.pendingBookingUrl) {
-                  window.location.href = window.pendingBookingUrl;
-                  window.pendingBookingUrl = null;
-                } else {
-                  window.location.href = 'Home.php';
-                }
-              }, 1000);
-            } else {
-              messageDiv.textContent = data.error || 'Login failed.';
-              messageDiv.classList.add('text-red-600');
-            }
-          } catch (err) {
-            messageDiv.textContent = 'An error occurred. Please try again.';
-            messageDiv.classList.add('text-red-600');
-          }
-        });
-      }
-    });
-  </script>
-
   <!-- User Profile Modal -->
   <div id="profileModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
     <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md relative">
@@ -953,148 +829,6 @@ class="fixed bottom-6 right-6 bg-primary text-white p-4 rounded-full shadow-lg h
     </div>
   </div>
 
-  <script>
-    // Profile Modal Logic
-    const userProfileBtn = document.getElementById('userProfileBtn');
-    const profileModal = document.getElementById('profileModal');
-    function closeProfileModal() { profileModal.classList.add('hidden'); }
-    if (userProfileBtn && profileModal) {
-      userProfileBtn.addEventListener('click', () => profileModal.classList.remove('hidden'));
-    }
-    // Preview profile image
-    function previewProfileImage(event) {
-      const reader = new FileReader();
-      reader.onload = function(){ document.getElementById('profilePreview').src = reader.result; };
-      reader.readAsDataURL(event.target.files[0]);
-    }
-    // Profile AJAX
-    document.getElementById('profileForm')?.addEventListener('submit', async function(e) {
-      e.preventDefault();
-      const formData = new FormData(this);
-      const msg = document.getElementById('profile-message');
-      msg.textContent = '';
-      msg.className = 'text-center text-sm font-semibold';
-      
-      try {
-        const res = await fetch('update_profile.php', { method: 'POST', body: formData });
-        const data = await res.json();
-        if (data.success) {
-          msg.textContent = 'Profile updated successfully!';
-          msg.className = 'text-green-600 text-center text-sm font-semibold';
-          // Update navbar username and image
-          document.querySelectorAll('#userProfileBtn img').forEach(img => img.src = data.profile_image || 'IMG/default-user.png');
-          document.querySelectorAll('#userProfileBtn span').forEach(span => span.textContent = data.username);
-          setTimeout(closeProfileModal, 1200);
-        } else {
-          msg.textContent = data.error || 'Update failed.';
-          msg.className = 'text-red-600 text-center text-sm font-semibold';
-        }
-      } catch (err) {
-        console.error('Profile update error:', err);
-        msg.textContent = 'Network error. Please try again.';
-        msg.className = 'text-red-600 text-center text-sm font-semibold';
-      }
-    });
-  </script>
-
-  <script>
-    // Weather Fetch Logic for Campsite Cards
-    const OPENWEATHER_API_KEY = '15762bddf1d93a155462788a883b9822';
-
-    async function fetchWeather(event) {
-      const btn = event.currentTarget;
-      const city = btn.getAttribute('data-city');
-      const weatherPanel = btn.parentElement.querySelector('.weather-panel .weather-content');
-      if (!weatherPanel) return;
-      // Show loading
-      weatherPanel.innerHTML = '<div class="flex items-center justify-center h-24 w-full"><span class="animate-spin mr-2"><i class="fas fa-spinner"></i></span>Loading...</div>';
-      try {
-        // Fetch current weather
-        const weatherRes = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${OPENWEATHER_API_KEY}&units=metric`);
-        const weatherData = await weatherRes.json();
-        if (weatherData.cod !== 200) throw new Error(weatherData.message);
-        // Fetch AQI (Air Pollution API, needs lat/lon)
-        const { lat, lon } = weatherData.coord;
-        let aqiValue = '--';
-        let aqiLabel = '';
-        let aqiColor = 'text-gray-800';
-        try {
-          const aqiRes = await fetch(`https://api.openweathermap.org/data/2.5/air_pollution?lat=${lat}&lon=${lon}&appid=${OPENWEATHER_API_KEY}`);
-          const aqiData = await aqiRes.json();
-          if (aqiData.list && aqiData.list[0] && aqiData.list[0].main && aqiData.list[0].main.aqi) {
-            aqiValue = aqiData.list[0].main.aqi;
-            switch (aqiValue) {
-              case 1: aqiLabel = 'Good'; aqiColor = 'text-green-600'; break;
-              case 2: aqiLabel = 'Fair'; aqiColor = 'text-lime-500'; break;
-              case 3: aqiLabel = 'Moderate'; aqiColor = 'text-yellow-500'; break;
-              case 4: aqiLabel = 'Poor'; aqiColor = 'text-orange-500'; break;
-              case 5: aqiLabel = 'Very Poor'; aqiColor = 'text-red-600'; break;
-              default: aqiLabel = 'Unknown'; aqiColor = 'text-gray-800';
-            }
-          } else {
-            aqiValue = '--';
-            aqiLabel = 'Unavailable';
-          }
-        } catch {}
-        // Rule-based alert logic
-        const windKmh = Math.round(weatherData.wind.speed * 3.6);
-        const rain1h = weatherData.rain && weatherData.rain['1h'] ? weatherData.rain['1h'] : 0;
-        let alertType = null;
-        let alertMsg = '';
-        let alertColor = '';
-        if (windKmh > 30) {
-          alertType = 'danger';
-          alertMsg = 'High Wind Alert';
-          alertColor = 'bg-red-600 text-white';
-        } else if (rain1h > 2) {
-          alertType = 'danger';
-          alertMsg = 'Heavy Rain Alert';
-          alertColor = 'bg-red-600 text-white';
-        } else if (aqiValue >= 4) {
-          alertType = 'danger';
-          alertMsg = 'Air Quality Alert';
-          alertColor = 'bg-red-600 text-white';
-        } else {
-          alertType = 'ok';
-          alertMsg = 'Weather OK';
-          alertColor = 'bg-green-500 text-white';
-        }
-        // Update panel
-        weatherPanel.innerHTML = `
-          <div class="flex justify-center mb-2">
-            <span class="px-3 py-1 rounded-full text-sm font-bold ${alertColor}">${alertMsg}</span>
-          </div>
-          <div class="flex items-center gap-3 mb-2">
-            <i class="fas fa-cloud-sun text-blue-400 text-3xl animate-spin-slow"></i>
-            <div>
-              <div class="text-2xl font-bold text-blue-600">${Math.round(weatherData.main.temp)}°C</div>
-              <div class="text-xs text-gray-500">${city}</div>
-            </div>
-          </div>
-          <div class="flex justify-between text-sm text-gray-600 mt-2">
-            <div class="flex flex-col items-center">
-              <i class="fas fa-tint text-blue-300"></i>
-              <span>Humidity</span>
-              <span class="font-semibold text-gray-800">${weatherData.main.humidity}%</span>
-            </div>
-            <div class="flex flex-col items-center">
-              <i class="fas fa-wind text-blue-300"></i>
-              <span>Wind</span>
-              <span class="font-semibold text-gray-800">${windKmh} km/h</span>
-            </div>
-            <div class="flex flex-col items-center">
-              <i class="fas fa-smog text-gray-500"></i>
-              <span>AQI</span>
-              <span class="font-semibold ${aqiColor}">${aqiValue} <span class="text-xs">${aqiLabel}</span></span>
-            </div>
-          </div>
-        `;
-      } catch (err) {
-        weatherPanel.innerHTML = `<div class='text-red-600 text-center'>Weather unavailable.<br>${err.message || ''}</div>`;
-      }
-    }
-    // ... existing code ...
-  </script>
 
 </body>
 </html>

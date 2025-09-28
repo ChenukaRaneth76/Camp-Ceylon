@@ -1,9 +1,21 @@
 <?php
+// Enable error reporting for debugging
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
 session_start();
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 
-require_once 'SQL/db_connect.php';
+try {
+    require_once 'SQL/db_connect.php';
+} catch (Exception $e) {
+    echo json_encode([
+        'success' => false,
+        'error' => 'Database connection file not found: ' . $e->getMessage()
+    ]);
+    exit();
+}
 
 try {
     $conn = db_connect();
@@ -23,26 +35,42 @@ try {
     $debug_stmt->execute();
     $debug_result = $debug_stmt->get_result()->fetch_assoc();
 
-    // Fetch all campsites (including pending for testing)
+    // Check if latitude and longitude columns exist
+    $columns_check = $conn->query("SHOW COLUMNS FROM campsites LIKE 'latitude'");
+    $has_latitude = $columns_check->num_rows > 0;
+    
+    $columns_check = $conn->query("SHOW COLUMNS FROM campsites LIKE 'longitude'");
+    $has_longitude = $columns_check->num_rows > 0;
+    
+    // Build query based on available columns
+    $select_fields = "
+        id,
+        name,
+        description AS description_text,
+        base_price,
+        local_price,
+        foreign_price,
+        max_capacity,
+        image_url,
+        type,
+        status,
+        owner_id,
+        permission_needed,
+        emergency_contact,
+        checklist,
+        rules,
+        status_after_approval,
+        created_at";
+    
+    if ($has_latitude) {
+        $select_fields .= ", latitude";
+    }
+    if ($has_longitude) {
+        $select_fields .= ", longitude";
+    }
+    
     $stmt = $conn->prepare("
-        SELECT 
-            id,
-            name,
-            description AS description_text,
-            base_price,
-            local_price,
-            foreign_price,
-            max_capacity,
-            image_url,
-            type,
-            status,
-            owner_id,
-            permission_needed,
-            emergency_contact,
-            checklist,
-            rules,
-            status_after_approval,
-            created_at
+        SELECT $select_fields
         FROM campsites
         ORDER BY created_at DESC
     ");
@@ -51,6 +79,21 @@ try {
 
     $campsites = [];
     while ($row = $result->fetch_assoc()) {
+        // Fetch guides for this campsite
+        $guides_stmt = $conn->prepare("SELECT guide_name, guide_phone FROM campsite_guides WHERE campsite_id = ?");
+        $guides_stmt->bind_param("i", $row['id']);
+        $guides_stmt->execute();
+        $guides_result = $guides_stmt->get_result();
+        
+        $guides = [];
+        while ($guide_row = $guides_result->fetch_assoc()) {
+            $guides[] = [
+                'name' => $guide_row['guide_name'],
+                'phone' => $guide_row['guide_phone']
+            ];
+        }
+        $guides_stmt->close();
+        
         // Use DB image_url first, fallback to default image
         $image_path = $row['image_url'] ?? 'IMG/hp.jpg';
 
@@ -98,10 +141,14 @@ try {
             'emergency_contact' => $row['emergency_contact'],
             'checklist' => $row['checklist'],
             'rules' => $row['rules'],
+            'guides' => $guides,
+            'has_guides' => count($guides) > 0,
             'owner_id' => $row['owner_id'],
             'is_owner_added' => !is_null($row['owner_id']),
             'status' => $row['status'],
-            'status_warning' => $row['status'] === 'pending' ? 'This campsite is pending admin approval' : null
+            'status_warning' => $row['status'] === 'pending' ? 'This campsite is pending admin approval' : null,
+            'latitude' => $has_latitude ? $row['latitude'] : null,
+            'longitude' => $has_longitude ? $row['longitude'] : null
         ];
     }
 
@@ -114,7 +161,9 @@ try {
             'owner_added_in_db' => $debug_result['owner_added'],
             'pending_in_db' => $debug_result['pending'],
             'user_id' => $user_id,
-            'user_role' => $user_role
+            'user_role' => $user_role,
+            'has_latitude_column' => $has_latitude,
+            'has_longitude_column' => $has_longitude
         ]
     ]);
 

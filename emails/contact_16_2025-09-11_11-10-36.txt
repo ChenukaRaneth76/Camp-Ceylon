@@ -1,0 +1,16 @@
+
+========================================
+CONTACT FORM SUBMISSION (EMAIL SENT)
+========================================
+Message ID: #16
+Date: 2025-09-11 11:10:36
+From: Test User <test@example.com>
+Subject: Test Contact Form
+
+Message:
+This is a test message to verify the contact form is working with email logging.
+
+========================================
+REPLY TO: test@example.com
+EMAIL SENT TO: info.campceylon@gmail.com
+========================================
